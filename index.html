@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SimLab – Interactive Science & Math Simulations</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <section class="hero">
+    <h1>Interactive Simulations</h1>
+    <p>Free, hands-on simulations for physics, chemistry, math, biology and earth science. They run in any browser.</p>
+    <div class="subject-pills" id="subject-pills"></div>
+  </section>
+
+  <main class="catalog">
+    <aside class="filters" id="filters">
+      <div class="filter-head">
+        <h2>Filter</h2>
+        <button class="link-btn" id="clear-filters">Clear all</button>
+      </div>
+      <fieldset>
+        <legend>Subject</legend>
+        <div id="subject-filters"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Grade Level</legend>
+        <div id="level-filters"></div>
+      </fieldset>
+    </aside>
+
+    <section class="results">
+      <div class="toolbar">
+        <button class="btn btn-outline filter-toggle" id="filter-toggle">☰ Filters</button>
+        <input type="search" id="search" placeholder="Search simulations…" aria-label="Search simulations">
+        <select id="sort" aria-label="Sort">
+          <option value="alpha">A → Z</option>
+          <option value="newest">Newest</option>
+        </select>
+        <div class="view-toggle">
+          <button id="grid-view" class="active" title="Grid view">▦</button>
+          <button id="list-view" title="List view">☰</button>
+        </div>
+      </div>
+      <p class="result-count" id="result-count"></p>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">SimLab · Open educational simulations · Built with plain HTML, CSS & JavaScript</footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/catalog.js"></script>
+</body>
+</html>
