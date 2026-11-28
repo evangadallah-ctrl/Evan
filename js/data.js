@@ -1,94 +1,129 @@
-// Catalog of lessons. Add a new lesson here and a matching simulation in sims.js.
-const SUBJECTS = [
-  { id: "physics",   name: "Physics",          color: "#2f7de1", icon: "⚛️" },
-  { id: "chemistry", name: "Chemistry",        color: "#8e44ad", icon: "🧪" },
-  { id: "math",      name: "Math",             color: "#e67e22", icon: "📐" },
-  { id: "biology",   name: "Biology",          color: "#27ae60", icon: "🧬" },
-  { id: "earth",     name: "Earth & Space",    color: "#16a085", icon: "🌍" }
+// Course structure. To add a lesson: add it here AND add a simulation with the same id in a sims-q*.js file.
+const QUARTERS = [
+  { id: 1, name: "Quarter 1", title: "Foundations of Physics and Motion", color: "#3b82f6" },
+  { id: 2, name: "Quarter 2", title: "Accelerated Motion and Vectors", color: "#10b981" },
+  { id: 3, name: "Quarter 3", title: "Projectile Motion, Forces, and Work", color: "#f59e0b" },
+  { id: 4, name: "Quarter 4", title: "Energy, Momentum, and Collisions", color: "#8b5cf6" }
 ];
-
-const LEVELS = ["Elementary", "Middle School", "High School", "University"];
 
 const LESSONS = [
-  {
-    id: "projectile", title: "Projectile Motion", subject: "physics",
-    levels: ["Middle School", "High School", "University"], icon: "🎯", added: 2026,
-    summary: "Launch a ball and explore how angle and speed change its path.",
-    goals: ["Predict how launch angle affects range", "Explain why 45° gives the longest range (no air)", "Describe horizontal and vertical motion separately"]
-  },
-  {
-    id: "pendulum", title: "Pendulum Lab", subject: "physics",
-    levels: ["Middle School", "High School"], icon: "⏱️", added: 2025,
-    summary: "Change length and gravity to see what controls a pendulum's swing.",
-    goals: ["Find which variables change the period", "Compare gravity on Earth, Moon and Jupiter", "Relate period to length: T = 2π√(L/g)"]
-  },
-  {
-    id: "ohms-law", title: "Ohm's Law", subject: "physics",
-    levels: ["Middle School", "High School"], icon: "💡", added: 2026,
-    summary: "Adjust voltage and resistance and watch the current change.",
-    goals: ["Use V = I × R", "Predict how current changes with voltage", "Predict how current changes with resistance"]
-  },
-  {
-    id: "waves", title: "Waves on a String", subject: "physics",
-    levels: ["Elementary", "Middle School", "High School"], icon: "〰️", added: 2024,
-    summary: "Make waves and explore amplitude, frequency and wavelength.",
-    goals: ["Define amplitude, frequency and wavelength", "See how frequency affects wavelength", "Explore damping"]
-  },
-  {
-    id: "gas", title: "Gas Particles", subject: "chemistry",
-    levels: ["Middle School", "High School", "University"], icon: "🎈", added: 2026,
-    summary: "Heat or cool a box of gas particles and measure the pressure.",
-    goals: ["Connect temperature to particle speed", "Relate collisions to pressure", "Explore the effect of adding particles"]
-  },
-  {
-    id: "ph-scale", title: "pH Scale", subject: "chemistry",
-    levels: ["Middle School", "High School"], icon: "🍋", added: 2025,
-    summary: "Test everyday liquids and see where they fall on the pH scale.",
-    goals: ["Classify liquids as acidic, neutral or basic", "Relate pH to H⁺ concentration", "See what happens when water is added"]
-  },
-  {
-    id: "atom", title: "Build an Atom", subject: "chemistry",
-    levels: ["Elementary", "Middle School", "High School"], icon: "🔬", added: 2026,
-    summary: "Add protons, neutrons and electrons to build any element.",
-    goals: ["Identify an element by its proton count", "Find mass number and charge", "Recognize ions and isotopes"]
-  },
-  {
-    id: "graphing-lines", title: "Graphing Lines", subject: "math",
-    levels: ["Middle School", "High School"], icon: "📈", added: 2025,
-    summary: "Change slope and intercept to see y = mx + b come to life.",
-    goals: ["Interpret slope as rise over run", "Find the y-intercept", "Write the equation of a line from a graph"]
-  },
-  {
-    id: "fractions", title: "Fractions Intro", subject: "math",
-    levels: ["Elementary", "Middle School"], icon: "🍕", added: 2024,
-    summary: "Build fractions with pies and bars and compare them.",
-    goals: ["Represent fractions visually", "Recognize equivalent fractions", "Compare fractions to 1"]
-  },
-  {
-    id: "unit-circle", title: "Trig Unit Circle", subject: "math",
-    levels: ["High School", "University"], icon: "⭕", added: 2026,
-    summary: "Rotate an angle on the unit circle and watch sine and cosine.",
-    goals: ["Connect angles to points on the circle", "Read sin and cos as coordinates", "See the sine wave appear"]
-  },
-  {
-    id: "population", title: "Population Growth", subject: "biology",
-    levels: ["Middle School", "High School", "University"], icon: "🐇", added: 2025,
-    summary: "Model a rabbit population with birth rate and carrying capacity.",
-    goals: ["Compare exponential and logistic growth", "Explain carrying capacity", "Predict effects of birth rate changes"]
-  },
-  {
-    id: "moon-phases", title: "Moon Phases", subject: "earth",
-    levels: ["Elementary", "Middle School"], icon: "🌙", added: 2026,
-    summary: "Orbit the Moon around Earth and see why its shape changes.",
-    goals: ["Explain the cause of Moon phases", "Name the eight phases", "Relate the Moon's position to what we see"]
-  },
-  {
-    id: "greenhouse", title: "Greenhouse Effect", subject: "earth",
-    levels: ["Middle School", "High School"], icon: "🌡️", added: 2025,
-    summary: "Add greenhouse gases and watch how Earth's temperature responds.",
-    goals: ["Describe how sunlight and infrared differ", "Explain how greenhouse gases trap heat", "Link gas levels to temperature"]
-  }
+  // ---------- Quarter 1 ----------
+  { id: "measurement", q: 1, title: "Measurement and Numerical Precision",
+    summary: "Measure objects with rulers of different precision and record the right number of digits.",
+    goals: ["Read a ruler to one estimated digit", "State the uncertainty of a measurement", "Explain why a finer ruler gives more significant figures"],
+    tryThis: ["Measure the same object with both rulers. How many digits can you record with each?", "Is your reading within the uncertainty of the true length?"] },
+  { id: "describing-motion", q: 1, title: "Describing Motion",
+    summary: "Walk along a number line and compare distance with displacement.",
+    goals: ["Define position, distance and displacement", "Explain why displacement can be negative", "Show distance ≥ |displacement|"],
+    tryThis: ["Walk right, then turn around and walk back. Compare distance and displacement.", "Can displacement ever be zero when distance is not?"] },
+  { id: "speed-velocity", q: 1, title: "Speed and Velocity",
+    summary: "Drive a car around a circular track: the speed stays the same but the velocity keeps changing.",
+    goals: ["Distinguish speed (scalar) from velocity (vector)", "Compare average speed with average velocity", "See velocity direction change on a curve"],
+    tryThis: ["Watch the velocity arrow. Does its length change? Does its direction?", "After one full lap, what is the average velocity?"] },
+  { id: "position-time", q: 1, title: "Position-Time Graphs",
+    summary: "Move a person while a position-time graph is drawn live.",
+    goals: ["Read position from a graph", "Interpret slope as velocity", "Recognize at-rest, forward and backward motion"],
+    tryThis: ["Make a graph with a flat section. What was the person doing?", "Make a line that slopes down. Which way is the person moving?"] },
+  { id: "equations-motion", q: 1, title: "Equations of Motion",
+    summary: "Set the starting position, velocity and acceleration and test x = x₀ + v₀t + ½at².",
+    goals: ["Use the position equation to predict motion", "Identify each term in the equation", "Check predictions with the simulation"],
+    tryThis: ["Predict where the car is at t = 4 s, then press Play to check.", "Set a = 0. What does the equation become?"] },
+
+  // ---------- Quarter 2 ----------
+  { id: "acceleration", q: 2, title: "Acceleration",
+    summary: "Use the gas and brake to see how acceleration changes velocity.",
+    goals: ["Define acceleration as the rate of change of velocity", "Show that acceleration opposite to velocity slows an object down", "Read the speedometer to calculate a = Δv/Δt"],
+    tryThis: ["Make the car slow down while still moving forward. Which way do the arrows point?", "Accelerate at 2 m/s² for 5 s. What speed do you predict?"] },
+  { id: "constant-acceleration", q: 2, title: "Motion with Constant Acceleration",
+    summary: "Race a constant-velocity car against a car that accelerates from rest.",
+    goals: ["Compare uniform motion with uniformly accelerated motion", "Solve for when and where two objects meet", "Use x = ½at²"],
+    tryThis: ["Predict when the red car catches the blue car using t = 2v/a.", "Double the acceleration. What happens to the catch-up time?"] },
+  { id: "acceleration-graphs", q: 2, title: "Graphs for Constant Acceleration",
+    summary: "Watch the position, velocity and acceleration graphs being drawn together.",
+    goals: ["See that x–t is a parabola and v–t is a straight line", "Find acceleration from the v–t slope", "Find displacement from the area under v–t"],
+    tryThis: ["Make the v–t graph cross zero. What happens on the x–t graph at that moment?", "Set a = 0. What shape is each graph?"] },
+  { id: "free-fall", q: 2, title: "Free Fall",
+    summary: "Drop a ball and a feather, with and without air, on different planets.",
+    goals: ["Show that all objects fall with the same acceleration without air", "Use strobe images to see speed increase", "Calculate fall time with t = √(2h/g)"],
+    tryThis: ["Drop both in a vacuum. Which one lands first?", "Compare fall times on Earth and on the Moon."] },
+  { id: "vectors", q: 2, title: "Vectors in Physics",
+    summary: "Change a vector's size and direction and see its x and y components.",
+    goals: ["Describe a vector by magnitude and direction", "Find components: Aₓ = A cos θ, Aᵧ = A sin θ", "Recognize the signs of components in each quadrant"],
+    tryThis: ["Find an angle where Aₓ is negative and Aᵧ is positive.", "At which angles is one component zero?"] },
+  { id: "vector-addition", q: 2, title: "Adding and Subtracting Vectors",
+    summary: "Add or subtract two vectors tip-to-tail and find the resultant.",
+    goals: ["Add vectors graphically, tip-to-tail", "Add vectors by components", "Subtract vectors by adding the opposite"],
+    tryThis: ["Make two vectors whose sum is zero.", "Make two 5-unit vectors whose sum is also 5 units."] },
+  { id: "relative-motion", q: 2, title: "Relative Motion",
+    summary: "Steer a boat across a flowing river and see how the current changes its path.",
+    goals: ["Add velocities relative to different frames", "Find the resultant velocity of the boat", "Choose a heading that lands straight across"],
+    tryThis: ["Find a heading angle that takes the boat straight across.", "Does the current change the crossing time when you head straight across?"] },
+
+  // ---------- Quarter 3 ----------
+  { id: "projectile-motion", q: 3, title: "Projectile Motion",
+    summary: "Launch a ball and see its horizontal and vertical velocities change separately.",
+    goals: ["Treat horizontal and vertical motion separately", "Show that vₓ is constant and vᵧ changes by g each second", "Find range, height and flight time"],
+    tryThis: ["Find two angles that give the same range.", "Launch from a height. Which angle gives the longest range now?"] },
+  { id: "projectile-applications", q: 3, title: "Projectile Motion Applications",
+    summary: "Hit targets at different distances and heights by choosing angle and speed.",
+    goals: ["Apply projectile equations to real problems", "Calculate the launch speed needed for a target", "Account for targets above or below the launch point"],
+    tryThis: ["Calculate the speed you need before you fire.", "Try to hit the same target with a high and a low angle."] },
+  { id: "newtons-laws", q: 3, title: "Newton's Laws of Motion",
+    summary: "Push a cart on a frictionless track and test F = ma.",
+    goals: ["First law: with no net force, velocity stays constant", "Second law: a = F/m", "Third law: forces come in pairs"],
+    tryThis: ["Push the cart, then set the force to 0. What does the cart do?", "Double the mass. What force gives the same acceleration?"] },
+  { id: "applying-newtons-laws", q: 3, title: "Applying Newton's Laws",
+    summary: "Place a block on a ramp and analyze it with a free-body diagram.",
+    goals: ["Draw a free-body diagram", "Split gravity into components along and across a ramp", "Calculate acceleration on an incline"],
+    tryThis: ["With no friction, calculate a = g sin θ and compare.", "Find the smallest angle at which the block starts to slide."] },
+  { id: "friction", q: 3, title: "Friction",
+    summary: "Push a crate and see static friction turn into kinetic friction.",
+    goals: ["Compare static and kinetic friction", "Calculate maximum static friction: f = μₛN", "Explain why it is harder to start moving than to keep moving"],
+    tryThis: ["Slowly raise the force. At what value does the crate start to move?", "Once it moves, does friction get bigger or smaller?"] },
+  { id: "work", q: 3, title: "Work",
+    summary: "Pull a box with a rope at an angle and calculate W = Fd cos θ.",
+    goals: ["Define work as force times displacement", "Use only the component of force along the motion", "Recognize positive, zero and negative work"],
+    tryThis: ["Find an angle where the work is zero.", "Which angle gives the most work for the same force?"] },
+  { id: "work-energy", q: 3, title: "Work and Energy",
+    summary: "Push a cart and see that the work done equals its gain in kinetic energy.",
+    goals: ["State the work–energy theorem: W = ΔKE", "Calculate KE = ½mv²", "Predict final speed from the work done"],
+    tryThis: ["Predict the final speed before you push.", "Double the distance. What happens to the KE? To the speed?"] },
+
+  // ---------- Quarter 4 ----------
+  { id: "work-energy-review", q: 4, title: "Work and Energy Reinforcement",
+    summary: "Slide a block down a ramp with friction and track where the energy goes.",
+    goals: ["Track potential, kinetic and thermal energy", "Calculate work done by friction", "Show that total energy stays the same"],
+    tryThis: ["With no friction, compare the KE at the bottom with mgh.", "Add friction. Where does the 'missing' energy go?"] },
+  { id: "energy-conservation", q: 4, title: "Conservation of Energy",
+    summary: "Release a skater on a track and watch energy change between PE and KE.",
+    goals: ["Show that PE + KE stays constant without friction", "Find speed from height: v = √(2gΔh)", "See friction turn energy into thermal energy"],
+    tryThis: ["Where on the track is the skater fastest? Why?", "Can the skater ever go higher than the starting point?"] },
+  { id: "power", q: 4, title: "Power",
+    summary: "Lift a crate with motors of different power and time the lift.",
+    goals: ["Define power as the rate of doing work: P = W/t", "Convert between watts and horsepower", "Show that more power means the same work in less time"],
+    tryThis: ["Double the power. What happens to the lift time?", "How much work is done lifting the crate 10 m?"] },
+  { id: "momentum", q: 4, title: "Momentum",
+    summary: "Compare the momentum of objects with different masses and velocities.",
+    goals: ["Calculate momentum: p = mv", "Recognize momentum as a vector", "Compare a heavy slow object with a light fast one"],
+    tryThis: ["Give the ball the same momentum as the truck.", "What does negative momentum mean?"] },
+  { id: "impulse", q: 4, title: "Impulse",
+    summary: "Crash a car into a hard wall or a cushion and compare the forces.",
+    goals: ["Define impulse: J = FΔt = Δp", "Show that a longer stopping time means a smaller force", "Explain how airbags and helmets work"],
+    tryThis: ["Compare the peak force for the wall and the cushion.", "Is the impulse (area under the curve) different?"] },
+  { id: "momentum-conservation", q: 4, title: "Conservation of Momentum",
+    summary: "Release two carts pushed apart by a spring and check that total momentum stays zero.",
+    goals: ["State the law of conservation of momentum", "Calculate recoil velocity: m₁v₁ = −m₂v₂", "Explain recoil and rockets"],
+    tryThis: ["Make one cart 3 times heavier. How do the speeds compare?", "Is total momentum still zero after release?"] },
+  { id: "collisions", q: 4, title: "Collisions",
+    summary: "Collide two carts with elastic, inelastic or sticky bumpers.",
+    goals: ["Show that momentum is conserved in every collision", "Show that kinetic energy is conserved only in elastic collisions", "Calculate final velocities"],
+    tryThis: ["Make a perfectly inelastic collision. How much KE is lost?", "Equal masses, elastic: what happens when one cart is at rest?"] },
+  { id: "momentum-lab", q: 4, title: "Momentum Conservation Laboratory",
+    summary: "Run trials on an air track, record data and calculate the percent difference.",
+    goals: ["Collect before and after data", "Calculate total momentum before and after", "Calculate percent difference and discuss error"],
+    tryThis: ["Run at least 3 trials with different masses.", "Is your percent difference small? What could cause error?"] }
 ];
 
-function subjectById(id) { return SUBJECTS.find(s => s.id === id); }
-function lessonById(id) { return LESSONS.find(l => l.id === id); }
+LESSONS.forEach(l => { l.num = LESSONS.filter(x => x.q === l.q).indexOf(l) + 1; });
+const quarterById = id => QUARTERS.find(q => q.id === +id);
+const lessonById = id => LESSONS.find(l => l.id === id);

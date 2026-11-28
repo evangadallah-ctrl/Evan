@@ -1,28 +1,23 @@
 (function () {
-  const id = new URLSearchParams(location.search).get("id");
-  const lesson = lessonById(id) || LESSONS[0];
-  const subject = subjectById(lesson.subject);
-  const $ = x => document.getElementById(x);
+  const $ = id => document.getElementById(id);
+  const lesson = lessonById(new URLSearchParams(location.search).get("id")) || LESSONS[0];
+  const q = quarterById(lesson.q);
+  document.body.style.setProperty("--qc", q.color);
+  document.title = `${lesson.title} · PhysicsLab`;
 
-  document.title = `${lesson.title} – SimLab`;
-  $("lesson-title").innerHTML = `${lesson.icon} ${lesson.title}`;
-  $("breadcrumb").innerHTML = `<a href="index.html">All Simulations</a> › <a href="index.html?subject=${subject.id}" style="color:${subject.color}">${subject.name}</a> › ${lesson.title}`;
+  $("breadcrumb").innerHTML = `<a href="index.html">All lessons</a> › <a href="index.html?q=${q.id}">${q.name}: ${q.title}</a> › ${lesson.title}`;
+  $("lesson-badge").textContent = `${q.name} · Lesson ${lesson.num}`;
+  $("lesson-title").textContent = lesson.title;
   $("goals").innerHTML = lesson.goals.map(g => `<li>${g}</li>`).join("");
-  $("summary").textContent = lesson.summary;
-  $("levels").textContent = lesson.levels.join(", ");
+  $("try").innerHTML = lesson.tryThis.map(g => `<li>${g}</li>`).join("");
 
-  // Prev / next within the same subject
-  const same = LESSONS.filter(l => l.subject === lesson.subject);
-  const i = same.indexOf(lesson);
-  const prev = same[(i - 1 + same.length) % same.length];
-  const next = same[(i + 1) % same.length];
-  $("prev-btn").href = `lesson.html?id=${prev.id}`; $("prev-btn").title = prev.title;
-  $("next-btn").href = `lesson.html?id=${next.id}`; $("next-btn").title = next.title;
+  const i = LESSONS.indexOf(lesson), prev = LESSONS[i - 1], next = LESSONS[i + 1];
+  if (prev) { $("prev-btn").href = `lesson.html?id=${prev.id}`; $("prev-btn").title = prev.title; } else $("prev-btn").classList.add("disabled");
+  if (next) { $("next-btn").href = `lesson.html?id=${next.id}`; $("next-btn").title = next.title; } else $("next-btn").classList.add("disabled");
 
-  $("related").innerHTML = same.filter(l => l !== lesson)
-    .map(l => `<a href="lesson.html?id=${l.id}">${l.icon} ${l.title}</a>`).join("") || "<p>More coming soon.</p>";
+  $("q-list-title").textContent = `📚 ${q.name} lessons`;
+  $("q-list").innerHTML = LESSONS.filter(l => l.q === q.id).map(l =>
+    `<a href="lesson.html?id=${l.id}" class="${l === lesson ? "current" : ""}"><span>${q.id}.${l.num}</span>${l.title}</a>`).join("");
 
-  const canvas = $("sim-canvas");
-  const sim = SIMS[lesson.id];
-  if (sim) runSim(sim, canvas, $("controls"), subject.color);
+  window.simState = runSim(SIMS[lesson.id], $("sim-canvas"), $("controls"));
 })();

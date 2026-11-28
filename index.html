@@ -3,56 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SimLab – Interactive Science & Math Simulations</title>
+  <title>PhysicsLab: Interactive Physics Simulations</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header id="site-header" class="site-header"></header>
 
   <section class="hero">
-    <h1>Interactive Simulations</h1>
-    <p>Free, hands-on simulations for physics, chemistry, math, biology and earth science. They run in any browser.</p>
-    <div class="subject-pills" id="subject-pills"></div>
+    <div class="hero-inner">
+      <p class="eyebrow">Full-year physics course</p>
+      <h1>Learn physics by <span>experimenting</span></h1>
+      <p class="lead">Interactive simulations for every hands-on lesson, organized by quarter. Change the variables, run the experiment and see the physics happen.</p>
+      <div class="stats" id="stats"></div>
+    </div>
   </section>
 
-  <main class="catalog">
-    <aside class="filters" id="filters">
-      <div class="filter-head">
-        <h2>Filter</h2>
-        <button class="link-btn" id="clear-filters">Clear all</button>
-      </div>
-      <fieldset>
-        <legend>Subject</legend>
-        <div id="subject-filters"></div>
-      </fieldset>
-      <fieldset>
-        <legend>Grade Level</legend>
-        <div id="level-filters"></div>
-      </fieldset>
-    </aside>
+  <div class="toolbar-wrap">
+    <div class="toolbar">
+      <div class="quarter-tabs" id="quarter-tabs"></div>
+      <input type="search" id="search" placeholder="🔍 Search lessons…" aria-label="Search lessons">
+    </div>
+  </div>
 
-    <section class="results">
-      <div class="toolbar">
-        <button class="btn btn-outline filter-toggle" id="filter-toggle">☰ Filters</button>
-        <input type="search" id="search" placeholder="Search simulations…" aria-label="Search simulations">
-        <select id="sort" aria-label="Sort">
-          <option value="alpha">A → Z</option>
-          <option value="newest">Newest</option>
-        </select>
-        <div class="view-toggle">
-          <button id="grid-view" class="active" title="Grid view">▦</button>
-          <button id="list-view" title="List view">☰</button>
-        </div>
-      </div>
-      <p class="result-count" id="result-count"></p>
-      <div class="grid" id="grid"></div>
-    </section>
-  </main>
+  <main class="course" id="course"></main>
 
-  <footer class="site-footer">SimLab · Open educational simulations · Built with plain HTML, CSS & JavaScript</footer>
+  <footer class="site-footer">PhysicsLab · Interactive physics simulations · Plain HTML, CSS &amp; JavaScript</footer>
 
   <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/sims-q1.js"></script>
+  <script src="js/sims-q2.js"></script>
+  <script src="js/sims-q3.js"></script>
+  <script src="js/sims-q4.js"></script>
+  <script src="js/interactions.js"></script>
   <script src="js/nav.js"></script>
-  <script src="js/catalog.js"></script>
+  <script src="js/home.js"></script>
 </body>
 </html>

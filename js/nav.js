@@ -1,82 +1,60 @@
-// Shared header: "Choose Subject" dropdown + "Go to Lesson" picker.
+// Shared header with "Choose Quarter" dropdown and "Go to Lesson" picker.
 (function () {
   const header = document.getElementById("site-header");
-  if (!header) return;
-
   header.innerHTML = `
-    <a class="brand" href="index.html"><span class="logo">🔭</span> SimLab</a>
+    <a class="brand" href="index.html"><span class="brand-mark">⚛</span><span>Physics<b>Lab</b></span></a>
     <nav class="nav-actions">
       <div class="dropdown">
-        <button class="btn btn-outline" id="subject-btn" aria-haspopup="true" aria-expanded="false">📚 Choose Subject ▾</button>
-        <div class="dropdown-menu" id="subject-menu" role="menu">
-          <a href="index.html" role="menuitem">🌐 All Subjects</a>
-          ${SUBJECTS.map(s => `<a href="index.html?subject=${s.id}" role="menuitem">${s.icon} ${s.name}</a>`).join("")}
+        <button class="btn btn-ghost-dark" id="quarter-btn" aria-haspopup="true" aria-expanded="false">📅 Choose Quarter <span class="caret">▾</span></button>
+        <div class="dropdown-menu" id="quarter-menu" role="menu">
+          <a href="index.html" role="menuitem"><span class="qdot" style="background:#64748b"></span>All quarters</a>
+          ${QUARTERS.map(q => `<a href="index.html?q=${q.id}" role="menuitem"><span class="qdot" style="background:${q.color}"></span><span><b>${q.name}</b><small>${q.title}</small></span></a>`).join("")}
         </div>
       </div>
-      <button class="btn btn-primary" id="lesson-btn">🚀 Go to Lesson</button>
+      <button class="btn btn-solid" id="lesson-btn">🚀 Go to Lesson</button>
     </nav>`;
 
-  // Lesson picker modal
   const modal = document.createElement("div");
   modal.className = "modal";
-  modal.id = "lesson-modal";
   modal.innerHTML = `
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="lp-title">
-      <div class="modal-head">
-        <h2 id="lp-title">Go to a Lesson</h2>
-        <button class="close" aria-label="Close">✕</button>
-      </div>
+      <div class="modal-head"><h2 id="lp-title">Go to a Lesson</h2><button class="close" aria-label="Close">✕</button></div>
       <div class="lp-controls">
-        <select id="lp-subject" aria-label="Subject">
-          <option value="">All subjects</option>
-          ${SUBJECTS.map(s => `<option value="${s.id}">${s.icon} ${s.name}</option>`).join("")}
-        </select>
+        <div class="lp-tabs" id="lp-tabs">
+          <button data-q="">All</button>${QUARTERS.map(q => `<button data-q="${q.id}" style="--qc:${q.color}">Q${q.id}</button>`).join("")}
+        </div>
         <input id="lp-search" type="search" placeholder="Search lessons…" aria-label="Search lessons">
       </div>
       <div id="lp-list" class="lp-list"></div>
     </div>`;
   document.body.appendChild(modal);
 
-  const subjBtn = document.getElementById("subject-btn");
-  const subjMenu = document.getElementById("subject-menu");
-  subjBtn.addEventListener("click", e => {
-    e.stopPropagation();
-    const open = subjMenu.classList.toggle("open");
-    subjBtn.setAttribute("aria-expanded", open);
-  });
-  document.addEventListener("click", () => { subjMenu.classList.remove("open"); subjBtn.setAttribute("aria-expanded", false); });
+  const qBtn = document.getElementById("quarter-btn"), qMenu = document.getElementById("quarter-menu");
+  qBtn.addEventListener("click", e => { e.stopPropagation(); qBtn.setAttribute("aria-expanded", qMenu.classList.toggle("open")); });
+  document.addEventListener("click", () => { qMenu.classList.remove("open"); qBtn.setAttribute("aria-expanded", false); });
 
-  const lpSubject = modal.querySelector("#lp-subject");
-  const lpSearch = modal.querySelector("#lp-search");
-  const lpList = modal.querySelector("#lp-list");
-
-  function renderList() {
-    const q = lpSearch.value.trim().toLowerCase();
-    const subj = lpSubject.value;
-    const groups = SUBJECTS.filter(s => !subj || s.id === subj).map(s => {
-      const items = LESSONS.filter(l => l.subject === s.id && (!q || l.title.toLowerCase().includes(q)));
+  const search = modal.querySelector("#lp-search"), list = modal.querySelector("#lp-list"), tabs = modal.querySelector("#lp-tabs");
+  let curQ = "";
+  function render() {
+    tabs.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.q === String(curQ)));
+    const term = search.value.trim().toLowerCase();
+    list.innerHTML = QUARTERS.filter(q => !curQ || q.id === +curQ).map(q => {
+      const items = LESSONS.filter(l => l.q === q.id && (!term || l.title.toLowerCase().includes(term)));
       if (!items.length) return "";
-      return `<div class="lp-group"><h3 style="color:${s.color}">${s.icon} ${s.name}</h3>
-        ${items.map(l => `<a class="lp-item" href="lesson.html?id=${l.id}"><span>${l.icon}</span>${l.title}</a>`).join("")}</div>`;
-    }).join("");
-    lpList.innerHTML = groups || `<p class="empty">No lessons match.</p>`;
+      return `<div class="lp-group"><h3 style="color:${q.color}">${q.name} · ${q.title}</h3>
+        ${items.map(l => `<a class="lp-item" href="lesson.html?id=${l.id}"><span class="num" style="background:${q.color}">${q.id}.${l.num}</span>${l.title}<span class="go">→</span></a>`).join("")}</div>`;
+    }).join("") || `<p class="empty">No lessons match “${search.value}”.</p>`;
   }
-
-  function openModal() {
-    const params = new URLSearchParams(location.search);
-    const current = params.get("subject") || (lessonById(params.get("id") || "") || {}).subject || "";
-    lpSubject.value = current;
-    lpSearch.value = "";
-    renderList();
-    modal.classList.add("open");
-    lpSearch.focus();
+  function open() {
+    const p = new URLSearchParams(location.search);
+    curQ = p.get("q") || (lessonById(p.get("id") || "") || {}).q || "";
+    search.value = ""; render(); modal.classList.add("open"); search.focus();
   }
-  function closeModal() { modal.classList.remove("open"); }
-
-  document.getElementById("lesson-btn").addEventListener("click", openModal);
-  modal.querySelector(".close").addEventListener("click", closeModal);
-  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
-  lpSubject.addEventListener("change", renderList);
-  lpSearch.addEventListener("input", renderList);
+  const close = () => modal.classList.remove("open");
+  document.getElementById("lesson-btn").addEventListener("click", open);
+  modal.querySelector(".close").addEventListener("click", close);
+  modal.addEventListener("click", e => { if (e.target === modal) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { curQ = b.dataset.q; render(); } });
+  search.addEventListener("input", render);
 })();
