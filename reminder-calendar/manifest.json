@@ -1,0 +1,13 @@
+{
+  "name": "Reminder Calendar",
+  "short_name": "Reminders",
+  "description": "A colorful calendar that reminds you before every due date.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#7c3aed",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

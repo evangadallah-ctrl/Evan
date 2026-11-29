@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reminder Calendar</title>
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <button class="icon-btn menu" id="menu-btn" title="Show sidebar" aria-label="Show sidebar">☰</button>
+    <div class="logo"><img src="icon.svg" alt=""><span>Reminder<b>Calendar</b></span></div>
+    <div class="nav">
+      <button class="icon-btn" id="prev" title="Previous (←)" aria-label="Previous">‹</button>
+      <button class="btn ghost" id="today">Today</button>
+      <button class="icon-btn" id="next" title="Next (→)" aria-label="Next">›</button>
+      <h1 id="title"></h1>
+    </div>
+    <div class="views" id="views">
+      <button data-v="month">Month</button><button data-v="week">Week</button><button data-v="day">Day</button><button data-v="agenda">Agenda</button>
+    </div>
+    <input type="search" id="search" placeholder="🔍 Search…" aria-label="Search reminders">
+    <button class="icon-btn" id="theme-btn" title="Dark / light mode" aria-label="Toggle dark mode">🌙</button>
+    <button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings">⚙️</button>
+  </header>
+
+  <div class="notif-banner hidden" id="notif-banner">
+    <span>🔔 <b>Turn on notifications</b> so you get reminded before your due dates.</span>
+    <button class="btn white" id="banner-enable">Enable notifications</button>
+    <button class="icon-btn" id="banner-close" aria-label="Dismiss">✕</button>
+  </div>
+
+  <div class="layout">
+    <aside class="side" id="side">
+      <button class="btn big-add" id="add-btn">＋ New reminder</button>
+      <div class="mini" id="mini"></div>
+      <div class="stats" id="stats"></div>
+      <div class="card">
+        <h3>Coming up</h3>
+        <div id="upcoming" class="upcoming"></div>
+      </div>
+      <div class="card">
+        <h3>Categories <button class="link" id="cats-all">all</button></h3>
+        <div id="cats" class="cats"></div>
+        <label class="check"><input type="checkbox" id="show-done" checked> Show completed</label>
+      </div>
+      <div class="card notif-card" id="notif-card"></div>
+    </aside>
+    <main class="main" id="main"></main>
+  </div>
+
+  <!-- Event editor -->
+  <div class="modal" id="ev-modal">
+    <form class="sheet" id="ev-form" autocomplete="off">
+      <div class="sheet-head"><h2 id="ev-heading">New reminder</h2><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
+      <div class="sheet-body">
+        <input class="title-in" name="title" placeholder="What do you need to remember?" required maxlength="120">
+        <div class="cat-pick" id="cat-pick"></div>
+        <div class="grid2">
+          <label>Due date<input type="date" name="date" required></label>
+          <label class="check inline"><input type="checkbox" name="allDay"> All day</label>
+          <label class="time-f">Start / due time<input type="time" name="time"></label>
+          <label class="time-f">End time <small>(optional)</small><input type="time" name="end"></label>
+        </div>
+        <div class="field"><span class="lbl">Priority</span>
+          <div class="seg" id="prio"><button type="button" data-p="low">🟢 Low</button><button type="button" data-p="medium">🟡 Medium</button><button type="button" data-p="high">🔴 High</button></div>
+        </div>
+        <div class="field"><span class="lbl">🔔 Remind me</span>
+          <div class="chips" id="rem-chips"></div>
+          <div class="custom-rem"><span>Custom:</span><input type="number" id="cr-n" min="1" max="999" value="3"><select id="cr-u"><option value="1">minutes</option><option value="60">hours</option><option value="1440" selected>days</option><option value="10080">weeks</option></select> before <button type="button" class="btn ghost sm" id="cr-add">Add</button></div>
+        </div>
+        <div class="grid2">
+          <label>Repeat
+            <select name="repeat"><option value="none">Does not repeat</option><option value="daily">Every day</option><option value="weekdays">Every weekday (Mon–Fri)</option><option value="weekly">Every week</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Every month</option><option value="yearly">Every year</option></select>
+          </label>
+          <label class="until-f">Repeat until <small>(optional)</small><input type="date" name="until"></label>
+        </div>
+        <label>Location / class <input name="location" placeholder="e.g. Room 204, Zoom, Physics" maxlength="120"></label>
+        <label>Notes <textarea name="notes" rows="3" placeholder="Details, links, what to bring…" maxlength="2000"></textarea></label>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn danger hidden" id="ev-delete">🗑 Delete</button>
+        <button type="button" class="btn ghost hidden" id="ev-done">✔ Mark done</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost hidden" id="ev-ics" title="Add to your phone/computer calendar app">📅 Add to my calendar app</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Event details (quick view) -->
+  <div class="modal" id="view-modal"><div class="sheet small" id="view-sheet"></div></div>
+
+  <!-- Settings -->
+  <div class="modal" id="set-modal">
+    <div class="sheet">
+      <div class="sheet-head"><h2>⚙️ Settings</h2><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
+      <div class="sheet-body" id="set-body"></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <input type="file" id="import-file" accept=".json,application/json" hidden>
+  <script src="app.js"></script>
+</body>
+</html>
