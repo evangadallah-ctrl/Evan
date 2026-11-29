@@ -191,3 +191,11 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .tool-card:hover::after { transform: scale(1.4); }
 .tool-card span { font-size: 2rem; } .tool-card b { font-size: 1.1rem; } .tool-card small { opacity: .92; line-height: 1.4; }
 @media (max-width: 960px) { .header-row { padding: 6px 0; } .main-links { order: 3; flex-basis: 100%; } .toolbar-wrap { top: 0; } }
+
+/* Phone fixes */
+.lesson-nav { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .lesson-nav { width: 100%; }
+  .lesson-nav .btn { flex: 1 1 auto; justify-content: center; padding: 9px 10px; font-size: .85rem; }
+  .lesson-nav .btn-practice { flex-basis: 100%; }
+}
