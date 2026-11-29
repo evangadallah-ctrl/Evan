@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equation Solver · PhysicsLab</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tools.css">
+</head>
+<body class="tool-page">
+  <header id="site-header" class="site-header"></header>
+  <main class="tool-main">
+    <section class="tool-hero" style="--g1:#2563eb;--g2:#06b6d4">
+      <h1>🧮 Equation Solver</h1>
+      <p>Pick a formula, choose what you want to find, type the values you know (in any unit) and get a full step-by-step solution. Then try the practice problems.</p>
+    </section>
+    <div class="solver-layout">
+      <aside class="formula-picker">
+        <label for="lesson-sel">Lesson</label>
+        <select id="lesson-sel"></select>
+        <input type="search" id="f-search" placeholder="🔍 Search formulas…">
+        <div id="f-list" class="f-list"></div>
+      </aside>
+      <section>
+        <div class="solver-card" id="solver"></div>
+        <div class="solver-card practice-box">
+          <div class="pb-head"><h2>📝 Practice problems</h2><button class="btn btn-solid" id="new-probs">🎲 New problems</button></div>
+          <p class="muted">Solve each problem, check your answer, or press <b>Show answer</b> to see the worked steps.</p>
+          <div id="probs"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">PhysicsLab · Equation Solver</footer>
+  <script src="js/topics.js"></script>
+  <script src="js/units.js"></script>
+  <script src="js/formulas.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/solver.js"></script>
+</body>
+</html>

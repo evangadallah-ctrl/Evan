@@ -12,6 +12,16 @@ A full-year physics course with an interactive simulation for every hands-on les
 - **Drag with the mouse or a finger** in many simulations: aim the cannon, drag vector tips, walk the person, place the skater, push the crate and more
 - Each lesson page has learning goals, "Try this" challenges and Previous/Next buttons
 
+## Study tools
+| Page | What it does |
+|---|---|
+| **✏️ Practice & Review** (`practice.html`) | All 33 lessons of the year with 1,100+ questions: lots of multiple choice, fill in the blank (fewer than 10 per lesson), true/false and free response (calculations or written answers, depending on the lesson). Buttons: **Previous, Next, Hint, Check Answer, Worked Solution**. A correct answer turns the box **green**; a wrong answer turns it **red**. The worked solution unlocks after **3 incorrect tries** (or a correct answer). A correct number without a unit is counted, with a warning that a quiz or test would mark it wrong. |
+| **🧮 Equation Solver** (`solver.html`) | Pick a formula, choose the unknown, enter values in any unit and get step-by-step working, plus practice problems with **Show answer** buttons |
+| **🔁 Unit Converter** (`converter.html`) | 16 categories (length, mass, time, speed, acceleration, force, energy, power, momentum, temperature, area, volume, density, pressure, angle, frequency) with quick buttons (cm→m, kg→g, °C→°F…), steps and practice |
+| **🖩 Scientific Calculator** (`calculator.html`) | Trig (DEG/RAD), inverse trig, powers, roots, logs, EXP, factorial, history and physics constants |
+| **📐 Formula Sheet** (`formulas.html`) | Every formula by quarter and lesson, with symbols, units and rearranged forms |
+| **📚 Review · All Lessons** button | In the header of every page: jump to Practice or the Simulation for any lesson |
+
 ## Lessons
 | Quarter | Lessons |
 |---|---|
@@ -33,6 +43,11 @@ In the repository on GitHub, go to **Settings → Pages**. Under **Source**, cho
 | `js/sims-q1.js` … `js/sims-q4.js` | The simulations for each quarter |
 | `js/interactions.js` | Mouse/touch dragging and extra animation buttons |
 | `js/nav.js`, `js/home.js`, `js/lesson.js` | Header, home page, lesson page |
+| `js/topics.js` | All 33 lessons of the year |
+| `js/qbank-q1.js` … `js/qbank-q4.js` | Hand-written questions (MCQ, fill in the blank, true/false, written free response) |
+| `js/formulas.js` | Formula library (powers the solver, formula sheet and generated calculation questions) |
+| `js/units.js` | Units, conversions and answer/unit checking |
+| `js/quiz.js` | Practice engine (question building, checking, worked solutions) |
 
 ## Add a lesson
 1. Add an entry to `LESSONS` in `js/data.js`.

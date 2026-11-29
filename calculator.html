@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scientific Calculator · PhysicsLab</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tools.css">
+</head>
+<body class="tool-page">
+  <header id="site-header" class="site-header"></header>
+  <main class="tool-main">
+    <section class="tool-hero" style="--g1:#7c3aed;--g2:#ec4899">
+      <h1>🖩 Scientific Calculator</h1>
+      <p>Trig in degrees or radians, powers, roots, logs, scientific notation and one-tap physics constants. You can also type on your keyboard.</p>
+    </section>
+    <div class="calc-layout">
+      <div class="calc" id="calc">
+        <div class="calc-screen">
+          <div class="calc-mode" id="mode">DEG</div>
+          <div class="calc-expr" id="expr">&nbsp;</div>
+          <div class="calc-res" id="res">0</div>
+        </div>
+        <div class="calc-keys" id="keys"></div>
+      </div>
+      <aside>
+        <div class="side-card"><h2>🔬 Physics constants</h2><div id="consts" class="consts"></div></div>
+        <div class="side-card"><h2>🕘 History</h2><div id="hist" class="hist"><p class="muted">Your calculations appear here. Click one to reuse it.</p></div></div>
+        <div class="side-card tips"><h2>⌨️ Tips</h2><ul><li><b>EXP</b> means “× 10 to the power”: 3 EXP 8 = 3 × 10⁸.</li><li>Check that you're in <b>DEG</b> mode for angles in degrees.</li><li>Press <b>2nd</b> for sin⁻¹, cos⁻¹, tan⁻¹, 10ˣ and eˣ.</li></ul></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">PhysicsLab · Scientific Calculator</footer>
+  <script src="js/topics.js"></script>
+  <script src="js/units.js"></script>
+  <script src="js/formulas.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/calculator.js"></script>
+</body>
+</html>

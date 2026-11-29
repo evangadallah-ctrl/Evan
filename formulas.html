@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formula Sheet · PhysicsLab</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tools.css">
+</head>
+<body class="tool-page">
+  <header id="site-header" class="site-header"></header>
+  <main class="tool-main">
+    <section class="tool-hero" style="--g1:#f59e0b;--g2:#ef4444">
+      <h1>📐 Formula Sheet</h1>
+      <p>Every formula from the course, organized by quarter and lesson, with what each symbol means and its SI unit. Press <b>Solve</b> to open a formula in the Equation Solver.</p>
+      <div class="fs-tools"><input type="search" id="fs-search" placeholder="🔍 Search formulas, e.g. momentum, KE, friction…"><div class="lp-tabs light" id="fs-tabs"></div></div>
+    </section>
+    <div id="sheet" class="sheet"></div>
+  </main>
+  <footer class="site-footer">PhysicsLab · Formula Sheet</footer>
+  <script src="js/topics.js"></script>
+  <script src="js/units.js"></script>
+  <script src="js/formulas.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+  (function () {
+    let q = "";
+    const tabs = document.getElementById("fs-tabs"), search = document.getElementById("fs-search");
+    tabs.innerHTML = `<button data-q="" class="active">All</button>` + [1, 2, 3, 4].map(n => `<button data-q="${n}" style="--qc:${Q_COLORS[n]}">Quarter ${n}</button>`).join("");
+    tabs.onclick = e => { const b = e.target.closest("button"); if (!b) return; q = b.dataset.q; tabs.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); render(); };
+    search.oninput = render;
+    function card(f) {
+      return `<div class="f-card">
+        <div class="f-card-head"><h4>${f.name}</h4><a class="btn btn-solid sm" href="solver.html?f=${f.id}">🧮 Solve</a></div>
+        <div class="big-eq">${eqHTML(f)}</div>
+        <table class="legend">${Object.values(f.vars).map(v => `<tr><td><i>${v[0]}</i></td><td>${v[1]}</td><td>${v[2] || "—"}</td></tr>`).join("")}</table>
+        ${Object.keys(f.solve).length > 1 ? `<details><summary>Rearranged forms</summary>${Object.keys(f.solve).slice(1).map(k => `<div class="rearr">${eqHTML(f, k)}</div>`).join("")}</details>` : ""}
+      </div>`;
+    }
+    function render() {
+      const term = search.value.toLowerCase();
+      document.getElementById("sheet").innerHTML = [1, 2, 3, 4].filter(n => !q || n === +q).map(n => {
+        const lessons = TOPICS.filter(t => t.q === n).map(t => {
+          const fs = formulasFor(t.id).filter(f => !term || (f.name + " " + Object.values(f.vars).map(v => v[1]).join(" ") + " " + t.title).toLowerCase().includes(term));
+          return fs.length ? `<div class="sheet-lesson" id="${t.id}"><h3><span>${n}.${t.num}</span>${t.title}<a href="practice.html?id=${t.id}">✏️ Practice</a></h3><div class="f-cards">${fs.map(card).join("")}</div></div>` : "";
+        }).join("");
+        return lessons ? `<section class="sheet-q" style="--qc:${Q_COLORS[n]}"><h2><span class="qbadge">Quarter ${n}</span>${Q_TITLES[n]}</h2>${lessons}</section>` : "";
+      }).join("") || `<p class="empty">No formulas match “${search.value}”.</p>`;
+      if (location.hash && !term) { const el = document.querySelector(location.hash); if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 50); }
+    }
+    render();
+  })();
+  </script>
+</body>
+</html>

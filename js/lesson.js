@@ -8,6 +8,7 @@
   $("breadcrumb").innerHTML = `<a href="index.html">All lessons</a> › <a href="index.html?q=${q.id}">${q.name}: ${q.title}</a> › ${lesson.title}`;
   $("lesson-badge").textContent = `${q.name} · Lesson ${lesson.num}`;
   $("lesson-title").textContent = lesson.title;
+  $("practice-btn").href = `practice.html?id=${lesson.id}`;
   $("goals").innerHTML = lesson.goals.map(g => `<li>${g}</li>`).join("");
   $("try").innerHTML = lesson.tryThis.map(g => `<li>${g}</li>`).join("");
 
