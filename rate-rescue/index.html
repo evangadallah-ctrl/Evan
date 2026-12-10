@@ -16,6 +16,7 @@
 :root{color-scheme:dark;--bg:#0d1828;--bg2:#12223a;--pn:#16294a;--pn2:#1d3459;--ln:#2c4a76;--ink:#f6f3ec;--mut:#aab7cc;
 --or:#f39a4a;--red:#ff5d6c;--teal:#3fcfbe;--gold:#f6c453;--pink:#ff86b4;--vio:#a495ff;--sky:#62c6ff;--ok:#43d39e}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:80px}
 body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,#22355c 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#3a1c2a 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
@@ -40,7 +41,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,24,40,.86);backdrop-f
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
 .brand b{font:700 22px "Space Grotesk"}.brand small{display:block;color:var(--mut);font-size:13px}
 nav{display:flex;gap:6px;flex-wrap:wrap}
-nav a{color:var(--mut);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav a{color:var(--mut);text-decoration:none;font-weight:600;padding:10px 11px;font-size:15px;border-radius:999px;min-height:44px;display:flex;align-items:center}
 nav a:hover{color:var(--ink);background:#1b2f50}
 nav a.on{background:var(--ink);color:#13233a}
 #snd{min-height:40px;padding:0 12px;font-size:14px;background:transparent;border:1px solid var(--ln)}
@@ -48,6 +49,8 @@ nav a.on{background:var(--ink);color:#13233a}
 .scores[hidden]{display:none}
 .sp{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;border-radius:999px;background:#132642;border:2px solid transparent;transition:all .3s}
 .sp i{width:12px;height:12px;border-radius:50%;flex:none}
+.clk{display:flex;gap:6px;align-items:center}.clk .ph{font:700 15px "Space Grotesk";padding:8px 12px;border-radius:999px;background:#132642;border:1px solid #2c4a76;font-variant-numeric:tabular-nums;white-space:nowrap}.clk .ph.low{border-color:var(--red);color:#ff9aa4}.clk button{min-height:40px;font-size:14px}
+.toast{flex-wrap:wrap;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;display:flex;gap:12px;align-items:center;padding:12px 14px 12px 18px;border-radius:16px;background:#1d3459;border:2px solid var(--gold);box-shadow:0 20px 50px rgba(0,0,0,.5);font-weight:700;animation:rise .4s;max-width:calc(100vw - 24px)}.toast[hidden]{display:none}
 .sp b{font:700 20px "Space Grotesk";min-width:3ch;text-align:right}
 .sp.act{border-color:var(--gold);box-shadow:0 0 0 4px rgba(246,196,83,.18);animation:glow 1.6s ease-in-out infinite}
 .sp button{min-height:30px;width:30px;padding:0;border-radius:50%;font-size:16px;background:#1f375d}
@@ -207,7 +210,7 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
 .note{font-size:13px;color:var(--mut)}
 @media(max-width:980px){.lab,.fin,.hero{grid-template-columns:minmax(0,1fr)}.plan{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.board .bh{grid-row:auto}.opts{grid-template-columns:minmax(0,1fr)}.fig.big{height:320px}.plan{grid-template-columns:minmax(0,1fr)}.brand small{display:none}table{font-size:13px}}
+@media(max-width:600px){header{position:static}.hd{gap:10px}.scores .sp span{max-width:9ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board{grid-template-columns:repeat(2,minmax(0,1fr))}.board .bh{grid-row:auto}.opts{grid-template-columns:minmax(0,1fr)}.fig.big{height:320px}.plan{grid-template-columns:minmax(0,1fr)}.brand small{display:none}table{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
 </style>
 </head>
@@ -221,7 +224,8 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
   <nav aria-label="Sections">
    <a href="#briefing" data-v="briefing">Briefing</a><a href="#lab" data-v="lab">Lab</a><a href="#board" data-v="board">Challenge board</a><a href="#final" data-v="final">Final</a><a href="#key" data-v="key">Answer key</a>
   </nav>
-  <button id="snd" aria-pressed="true">Sound on</button>
+  <div class="clk" id="clk"><button id="clkGo" class="btn-teal">Start class timer</button><span class="ph" id="clkTxt" hidden></span><button id="clkRs" hidden aria-label="Reset class timer">Reset</button></div>
+  <button id="snd" aria-pressed="true" aria-label="Sound on">♪ On</button>
  </div>
  <div class="scores" id="scores" hidden></div>
 </header>
@@ -231,10 +235,10 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
 <section class="view" id="v-briefing">
  <div class="hero">
   <div>
-   <span class="tag">Part 4 · Interactive activity · 20 minutes</span>
+   <span class="tag" id="lenTag">Part 4 · Interactive activity · 25 minutes</span>
    <h1>A 1000 mg dose just went in. <span>How fast</span> is it working?</h1>
    <p class="lead">Teams use the model from our presentation, <b>C(t) = 40t / (t² + 1)</b> mg/L, to measure average rates with secant lines and instantaneous rates with tangent lines, then compete on a challenge board where every answer is checked instantly.</p>
-   <div class="cta"><a class="nolink" href="#lab"><button class="btn-or">Start the lab</button></a><a class="nolink" href="#board"><button>Set up teams</button></a></div>
+   <div class="cta"><a class="nolink" href="#lab"><button class="btn-or">Start the lab</button></a><a class="nolink" href="#board"><button>Set up teams</button></a><label class="dose" style="flex:0 1 auto">Activity length <select id="len" style="width:auto"><option>15</option><option>20</option><option selected>25</option><option>30</option></select> min</label></div>
   </div>
   <div class="heroart" aria-label="Animated drug concentration curve with a secant and tangent line">
    <svg viewBox="0 0 640 400">
@@ -256,14 +260,15 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
   </div>
  </div>
  <div class="plan">
-  <div class="card" style="--c:var(--gold)"><div class="t">0–2 min</div><h3>Briefing</h3><p>Form teams of 3–4. In each team, one student does the calculations, one works the graph and one gives the answer.</p></div>
-  <div class="card" style="--c:var(--teal)"><div class="t">2–7 min</div><h3>Lab: questions and missions</h3><p>Answer 7 simulation questions that set up the graph for you and check each answer, then complete 5 drag-the-graph missions.</p></div>
-  <div class="card" style="--c:var(--or)"><div class="t">7–17 min</div><h3>Challenge board</h3><p>16 questions in 4 categories. Teams take turns choosing a tile and answer before the timer runs out. If they miss, another team can steal.</p></div>
-  <div class="card" style="--c:var(--red)"><div class="t">17–20 min</div><h3>Final challenge</h3><p>Every team bets points on one Mean Value Theorem problem. The answers are marked automatically and the podium is shown.</p></div>
+  <div class="card" style="--c:var(--gold)"><div class="t" id="pt0">0–2 min</div><h3>Briefing</h3><p>Form teams of 3–4. In each team, one student does the calculations, one works the graph and one gives the answer.</p></div>
+  <div class="card" style="--c:var(--teal)"><div class="t" id="pt1">2–7 min</div><h3>Lab: questions and missions</h3><p>Every team must answer simulation questions 1–4, which set up the graph and check each answer. Fast teams go on to questions 5–7 and the 5 missions.</p></div>
+  <div class="card" style="--c:var(--or)"><div class="t" id="pt2">7–17 min</div><h3>Challenge board</h3><p>Teams take turns choosing a tile, and <b>every team</b> solves every tile on paper. The choosing team answers first. If it misses, another team steals. When the clock says stop, any unplayed tiles are skipped.</p></div>
+  <div class="card" style="--c:var(--red)"><div class="t" id="pt3">17–20 min</div><h3>Final challenge</h3><p>Every team bets points on one Mean Value Theorem problem. The answers are marked automatically and the podium is shown.</p></div>
  </div>
  <div class="cols">
   <div class="card"><h3>Rules</h3><ul>
-   <li>Each team needs a calculator and paper. Show your working, because the speaker must explain the answer.</li>
+   <li>Each team needs a calculator and paper. <b>Every team solves every tile</b>, not just the team whose turn it is. Be ready to steal.</li>
+   <li>Rotate roles after each tile (calculator, grapher, speaker), so everyone gets a turn. The speaker explains the answer.</li>
    <li>Type answers as decimals rounded to 2 places, for example <b class="mono">−4.41</b>. Units are already filled in.</li>
    <li>The timer is 60 s for 100–200 point tiles, 90 s for 300–400 point tiles, and 30 s for a steal.</li>
    <li>Using a hint halves the points for that tile.</li>
@@ -275,6 +280,7 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
    <li>What the sign and size of a rate mean for the patient, including units</li>
   </ul></div>
   <div class="card"><h3>For the teacher</h3><ul>
+   <li>Press <b>Start class timer</b> at the top. It tracks each phase and tells you when to move on, so the activity finishes on time.</li>
    <li>Run the activity on the projector. Teams can also open the Lab on their own devices.</li>
    <li>Use the ± buttons to correct any score.</li>
    <li>Every answer and full solution is on the <a href="#key" style="color:var(--gold)">Answer key</a> tab.</li>
@@ -285,7 +291,7 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
 
 <!-- LAB -->
 <section class="view" id="v-lab">
- <div class="vhead"><div><h2>Bloodstream lab</h2><p class="lead">Drag the orange points <b>A</b> and <b>B</b> to draw a secant line, and drag the red point <b>P</b> ("now") to draw a tangent line. Press Play to watch the dose move through the blood.</p></div></div>
+ <div class="vhead"><div><h2>Bloodstream lab</h2><p class="lead">Drag the orange points <b>A</b> and <b>B</b> to draw a secant line, and drag the red point <b>P</b> ("now") to draw a tangent line. Press Play to watch the dose move through the blood.</p><p class="lead"><b>Your task:</b> every team answers simulation questions <b>1–4</b> (below the graphs). If you finish early, do questions 5–7 and the missions.</p></div></div>
  <div class="lab">
   <div class="stackc">
    <div class="card">
@@ -346,7 +352,7 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
 
 <!-- BOARD -->
 <section class="view" id="v-board">
- <div class="vhead"><div><h2>Challenge board</h2><p class="lead">The team that is glowing chooses a tile. Work it out on paper, then type the answer. Every tile uses the presentation model C(t) = 40t / (t² + 1) mg/L.</p></div><button id="resetG">Reset game</button></div>
+ <div class="vhead"><div><h2>Challenge board</h2><p class="lead">The team that is glowing chooses a tile, but <b>every team solves it</b>. If the answering team misses, another team can steal. Work it out on paper, then type the answer. Every tile uses the presentation model C(t) = 40t / (t² + 1) mg/L.</p></div><button id="resetG">Reset game</button></div>
  <div id="setup" class="card setup">
   <h3>Set up the teams</h3>
   <label>Number of teams <select id="nTeams"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
@@ -389,6 +395,7 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
 </main>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="md" id="md"></div></div>
+<div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><a href="#" id="toastGo"><button class="btn-or">Go</button></a><button id="toastX" aria-label="Dismiss">✕</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <script>
@@ -407,7 +414,7 @@ const MODEL=`Model: C(t) = ${fr('40t','t² + 1')} mg/L &nbsp;·&nbsp; C′(t) = 
 let sound=true,ac=null;
 function tone(fs,dur=.12,type='sine'){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;const t0=ac.currentTime+i*dur;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.18,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+dur+.02)})}catch(e){}}
 const sGood=()=>tone([523,659,784,1047],.1,'triangle'),sBad=()=>tone([220,180],.18,'sawtooth'),sTick=()=>tone([880],.05,'square'),sStar=()=>tone([784,1175],.09,'triangle');
-$('#snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',sound)};
+$('#snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'♪ On':'♪ Off';e.target.setAttribute('aria-label',sound?'Sound on':'Sound off');e.target.setAttribute('aria-pressed',sound)};
 
 /* ---------- confetti ---------- */
 const fx=$('#fx'),fc=fx.getContext('2d');let parts=[],fxOn=false;
@@ -652,7 +659,7 @@ function openQ(id){
  md.innerHTML=`<div class="mh"><span class="tag" style="background:${cat.c};color:#0d1828">${cat.n}</span><span class="pts" id="mTitle">${q.pts} points</span><span class="tag" id="mTeam"></span>
  <div class="tmr" id="tmr"${review?' hidden':''}><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" id="tfg" cx="29" cy="29" r="24" stroke-dasharray="150.8" stroke-dashoffset="0"/></svg><span id="tsec">${dur}</span></div></div>
  <div class="model">${q.id==='t4'?`Model for this tile: C(t) = ${fr('20t','t² + 1')} mg/L (500 mg dose)`:MODEL}</div>
- <div class="qt">${q.q}</div>
+ <div class="qt">${q.q}</div>${G.started&&!review?'<div class="note" style="margin:-4px 0 10px">All teams: solve this on paper too. If the answering team misses, you can steal it.</div>':''}
  <div id="mAns">${q.type==='num'?`<form class="ansf" id="af"><input type="text" id="ain" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Answer"><span class="u">${q.unit||U}</span><button class="btn-or">Check</button></form>`:`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-o="${i}"><b>${'ABCD'[i]}</b><span style="flex:1">${o}</span></button>`).join('')}</div>`}</div>
  <div class="fb" id="fb" aria-live="polite"></div><div class="steal" id="steal"></div>
  <div class="mrow"><button id="bHint">Hint (halves points)</button><button id="bForm">Formula card</button><button id="bRev">Reveal answer</button></div>
@@ -741,6 +748,26 @@ function renderKey(){
  $('#keyBody').innerHTML=h;
 }
 $('#copyKey').onclick=async e=>{const txt=strip($('#keyBody').innerHTML.replace(/<\/(div|h3|p)>/g,'$&\n'));try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied'}catch(err){e.target.textContent='Copy blocked: select the text instead'}setTimeout(()=>e.target.textContent='Copy answer key',2500)};
+
+/* ---------- CLASS TIMER ---------- */
+const PH=[{k:'briefing',n:'Briefing',w:2},{k:'lab',n:'Lab',w:6},{k:'board',n:'Challenge board',w:13},{k:'final',n:'Final',w:4}];
+let total=25,CK={run:false,t0:0,acc:0,ph:-1};
+try{const v=+localStorage.getItem('rateRescue.len');if([15,20,25,30].includes(v))total=v}catch(e){}
+const phases=()=>{let a=0;return PH.map(p=>{const s=Math.round(a/25*total)*60;a+=p.w;return{...p,s,e:Math.round(a/25*total)*60}})};
+function renderPlan(){phases().forEach((p,i)=>$('#pt'+i).textContent=`${p.s/60}–${p.e/60} min`);$('#lenTag').textContent=`Part 4 · Interactive activity · ${total} minutes`;$('#len').value=total}
+$('#len').onchange=e=>{total=+e.target.value;try{localStorage.setItem('rateRescue.len',total)}catch(err){}renderPlan();ckTick()};
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function toast(t,href){$('#toastTxt').textContent=t;$('#toastGo').hidden=!href;$('#toastGo').href=href||'#';$('#toast').hidden=false;tone([660,880,1100],.14,'triangle')}
+$('#toastX').onclick=()=>$('#toast').hidden=true;$('#toastGo').onclick=()=>$('#toast').hidden=true;
+function ckTick(){if(!CK.t0&&!CK.acc&&!CK.run)return;const el=CK.acc+(CK.run?(Date.now()-CK.t0)/1000:0),P=phases(),i=P.findIndex(p=>el<p.e),tx=$('#clkTxt');tx.hidden=false;
+ if(i<0){tx.textContent=`Time's up · ${total} min`;tx.classList.add('low');if(CK.ph!==4){CK.ph=4;toast('Time is up. Announce the winners!','#final')}CK.run=false;$('#clkGo').textContent='Done';rsVis();return}
+ const left=P[i].e-el;tx.textContent=`${P[i].n} · ${mmss(left)} left`;tx.classList.toggle('low',left<=30);
+ if(CK.ph!==i){if(CK.ph>=0)toast(`Time to move on: ${P[i].n}`,'#'+P[i].k);CK.ph=i}}
+const rsVis=()=>{$('#clkRs').hidden=CK.run||(!CK.acc&&!CK.t0)};
+$('#clkGo').onclick=()=>{if(CK.run){CK.acc+=(Date.now()-CK.t0)/1000;CK.run=false;$('#clkGo').textContent='Resume'}else{if($('#clkGo').textContent==='Done')return;CK.t0=Date.now();CK.run=true;$('#clkGo').textContent='Pause';if(CK.ph<0){CK.ph=0;location.hash='#briefing'}}ckTick();rsVis()};
+$('#clkRs').onclick=()=>{CK={run:false,t0:0,acc:0,ph:-1};$('#clkGo').textContent='Start class timer';$('#clkTxt').hidden=true;$('#clkRs').hidden=true;$('#clkTxt').classList.remove('low')};
+setInterval(()=>{if(CK.run)ckTick()},500);
+renderPlan();
 
 /* ---------- ROUTER ---------- */
 let view='briefing';
