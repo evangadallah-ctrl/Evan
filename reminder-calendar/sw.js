@@ -1,5 +1,5 @@
 // Service worker: offline support + notification clicks.
-const CACHE = "reminder-calendar-v1";
+const CACHE = "reminder-calendar-v2";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./icon.svg", "./manifest.json"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });

@@ -4,6 +4,14 @@ A colorful calendar that reminds you **before** every due date. It is a separate
 
 **Live:** https://evangadallah-ctrl.github.io/Evan/reminder-calendar/
 
+## New in version 2
+- **＋ New category:** add your own categories such as 🎓 Exams, with any name, emoji and color. Quick picks are included (Exam, Study session, Sports, Music, Club, Reading, Chores, Travel and more). Each category can have its own default reminders; for example, Exam reminds you 1 week, 3 days, 1 day and 1 hour before.
+- **Category bar:** the category buttons at the top of the calendar work as one-tap filters. You can edit, reorder and delete categories; deleting one moves its items to "Other" and never deletes them.
+- **Saving you can trust:** every change is saved in two places in your browser (localStorage + IndexedDB), with one automatic snapshot per day and an extra snapshot before every delete or import. A "✓ Saved" indicator shows it worked. If one saved copy is ever wiped or damaged, the app restores your data from the other automatically. It also asks the browser for permanent storage.
+- **Checklists and study plans** inside any item, with progress shown on the calendar
+- **⏳ Countdown** to your next big deadline (exams, tests and high-priority items)
+- **⚡ Quick add:** type something like "Math exam Friday 9am" and it is added straight away
+
 ## Features
 - **Views:** Month, Week, Day and Agenda, plus a mini calendar, a Today button and keyboard shortcuts
 - **Reminders:** as many as you like per item (at due time, 5 min, 15 min, 30 min, 1 h, 2 h, 1 day, 2 days, 3 days, 1 week, or a custom time such as "3 days before")

@@ -24,6 +24,7 @@
       <button data-v="month">Month</button><button data-v="week">Week</button><button data-v="day">Day</button><button data-v="agenda">Agenda</button>
     </div>
     <input type="search" id="search" placeholder="🔍 Search…" aria-label="Search reminders">
+    <span class="saved ok" id="saved" title="Your reminders are saved in this browser">✓ Saved</span>
     <button class="icon-btn" id="theme-btn" title="Dark / light mode" aria-label="Toggle dark mode">🌙</button>
     <button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings">⚙️</button>
   </header>
@@ -37,6 +38,11 @@
   <div class="layout">
     <aside class="side" id="side">
       <button class="btn big-add" id="add-btn">＋ New reminder</button>
+      <form class="quick" id="quick" autocomplete="off">
+        <input id="quick-in" placeholder="⚡ Quick add: “Math exam Friday 9am”" aria-label="Quick add" maxlength="140">
+        <div class="quick-hint" id="quick-hint"></div>
+      </form>
+      <div class="countdown hidden" id="countdown" role="button" tabindex="0"></div>
       <div class="mini" id="mini"></div>
       <div class="stats" id="stats"></div>
       <div class="card">
@@ -50,7 +56,7 @@
       </div>
       <div class="card notif-card" id="notif-card"></div>
     </aside>
-    <main class="main" id="main"></main>
+    <main class="main"><div class="catbar" id="catbar"></div><div id="main"></div></main>
   </div>
 
   <!-- Event editor -->
@@ -80,6 +86,10 @@
           <label class="until-f">Repeat until <small>(optional)</small><input type="date" name="until"></label>
         </div>
         <label>Location / class <input name="location" placeholder="e.g. Room 204, Zoom, Physics" maxlength="120"></label>
+        <div class="field"><span class="lbl">☑️ Checklist / study plan <small>(optional)</small></span>
+          <ul class="task-list" id="task-list"></ul>
+          <div class="task-add"><input id="task-in" placeholder="Add a step, e.g. “Review chapter 3”" maxlength="200"><button type="button" class="btn ghost sm" id="task-add">＋ Add step</button></div>
+        </div>
         <label>Notes <textarea name="notes" rows="3" placeholder="Details, links, what to bring…" maxlength="2000"></textarea></label>
       </div>
       <div class="sheet-foot">
@@ -90,6 +100,22 @@
         <button type="submit" class="btn primary">Save</button>
       </div>
     </form>
+  </div>
+
+  <!-- Category editor -->
+  <div class="modal" id="cat-modal">
+    <div class="sheet small">
+      <div class="sheet-head"><h2 id="cat-heading">＋ New category</h2><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
+      <div class="sheet-body" id="cat-body"></div>
+      <div class="sheet-foot"><button type="button" class="btn danger hidden" id="cat-delete">🗑 Delete</button><span class="spacer"></span><button type="button" class="btn ghost" id="cat-cancel">Cancel</button><button type="button" class="btn primary" id="cat-save">Save category</button></div>
+    </div>
+  </div>
+  <!-- Category manager -->
+  <div class="modal" id="mgr-modal">
+    <div class="sheet">
+      <div class="sheet-head"><h2>🏷️ Your categories</h2><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
+      <div class="sheet-body" id="mgr-body"></div>
+    </div>
   </div>
 
   <!-- Event details (quick view) -->
