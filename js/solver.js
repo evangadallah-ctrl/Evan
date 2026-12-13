@@ -82,7 +82,7 @@
     for (let i = 0; i < 5; i++) { const pr = genProblem(f, solvable[i % solvable.length], mulberry32(probSeed * 977 + i * 31337)); if (pr) list.push(pr); }
     $("probs").innerHTML = list.map((pr, i) => `
       <div class="prob" data-i="${i}">
-        <div class="prob-q"><span class="pnum">${i + 1}</span>${pr.q}</div>
+        <div class="prob-q"><span class="pnum">${i + 1}</span><div class="pq">${pr.q}</div></div>
         <div class="prob-row"><input type="text" placeholder="${pr.unit ? "Answer with unit, e.g. 12 " + pr.unit : "Your answer"}"><button class="btn btn-ghost chk">✓ Check</button><button class="btn btn-solid show">👁 Show answer</button></div>
         <div class="prob-fb"></div>
         <div class="prob-ans hidden"><div class="answer-big sm">${pr.formula.vars[pr.unknown][0]} = ${withUnit(pr.ans, pr.unit)}</div>${pr.steps}</div>

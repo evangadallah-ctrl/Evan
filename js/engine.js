@@ -56,14 +56,25 @@ function runSim(sim, canvas, controlsEl) {
   sim.init && sim.init(s);
   if (sim.drag) attachDrag(sim, s, canvas, controlsEl);
   let last = performance.now();
+  s.timeScale = 1; s.frozen = false; s.canvas = canvas;
   (function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    s.t += dt;
-    sim.step && sim.step(s, dt);
-    if (s.dragging && sim.drag.tick) sim.drag.tick(s, dt);
+    const real = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!s.frozen) {
+      // slow motion: smaller steps; fast forward: several normal steps (keeps physics accurate)
+      const sc = s.timeScale || 1, reps = sc > 1 ? Math.round(sc) : 1, dt = real * Math.min(sc, 1);
+      for (let r = 0; r < reps; r++) {
+        s.t += dt;
+        sim.step && sim.step(s, dt);
+        if (s.dragging && sim.drag.tick) sim.drag.tick(s, dt);
+      }
+      s.simTime = (s.simTime || 0) + dt * reps;
+    }
     ctx.clearRect(0, 0, W, H);
     sim.draw(ctx, s);
     if (sim.drag) drawDragLayer(ctx, sim, s);
+    if (s.frozen) { ctx.fillStyle = "rgba(15,23,42,.55)"; ctx.beginPath(); ctx.roundRect(W / 2 - 70, 14, 140, 34, 17); ctx.fill(); txt(ctx, "⏸ PAUSED", W / 2, 37, { size: 15, bold: true, color: "#fff", align: "center" }); }
+    else if (s.timeScale !== 1) { ctx.fillStyle = "rgba(124,58,237,.85)"; ctx.beginPath(); ctx.roundRect(12, H - 40, 86, 28, 14); ctx.fill(); txt(ctx, (s.timeScale < 1 ? "🐢 " : "🐇 ") + (s.timeScale === 0.25 ? "¼" : s.timeScale === 0.5 ? "½" : s.timeScale) + "×", 55, H - 21, { size: 13, bold: true, color: "#fff", align: "center" }); }
+    s.onFrame && s.onFrame();
     requestAnimationFrame(frame);
   })(last);
   return s;

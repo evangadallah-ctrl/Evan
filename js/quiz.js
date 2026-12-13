@@ -67,7 +67,7 @@ function buildQuestions(topicId, epoch = 0) {
     return { q: p.q, ans: p.ans, unit: p.unit, steps: p.steps, hint: `Start with ${eqHTML(f)}${u !== firstSym(f) ? ` and rearrange it for <i>${f.vars[u][0]}</i>` : ""}.` };
   };
   const special = ["units-dimensions", "sig-figs"].includes(topicId);
-  const nMC = special ? 5 : fs.length ? 6 : 0, nNum = special || fs.length ? 8 : 0;
+  const nMC = special ? 5 : fs.length ? 6 : 0, nNum = special ? 8 : fs.length ? 12 : 0;
   for (let i = 0; i < nMC; i++) {
     const p = make(i + 3, 2); if (!p) continue;
     const opts = [p.ans], factors = [2, 0.5, 10, 0.1, 4, 1.5, 0.25, -1];

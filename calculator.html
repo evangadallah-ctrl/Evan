@@ -3,38 +3,134 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scientific Calculator · PhysicsLab</title>
+  <title>Physics Calculator · PhysicsLab</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/tools.css">
+  <link rel="stylesheet" href="css/lab.css">
 </head>
-<body class="tool-page">
+<body class="tool-page calc-page">
   <header id="site-header" class="site-header"></header>
   <main class="tool-main">
     <section class="tool-hero" style="--g1:#7c3aed;--g2:#ec4899">
-      <h1>🖩 Scientific Calculator</h1>
-      <p>Trig in degrees or radians, powers, roots, logs, scientific notation and one-tap physics constants. You can also type on your keyboard.</p>
+      <h1>🖩 Physics Calculator</h1>
+      <p>Five calculators in one: scientific, graphing, lab data analysis with best-fit lines, vectors, and a kinematics solver that shows every step.</p>
     </section>
-    <div class="calc-layout">
-      <div class="calc" id="calc">
-        <div class="calc-screen">
-          <div class="calc-mode" id="mode">DEG</div>
-          <div class="calc-expr" id="expr">&nbsp;</div>
-          <div class="calc-res" id="res">0</div>
+    <nav class="calc-tabs" id="calc-tabs" role="tablist">
+      <button data-tab="sci" role="tab">🧮 Scientific</button>
+      <button data-tab="graph" role="tab">📈 Graphing</button>
+      <button data-tab="lab" role="tab">📊 Lab Data</button>
+      <button data-tab="vec" role="tab">🧭 Vectors</button>
+      <button data-tab="kin" role="tab">🚀 Kinematics</button>
+    </nav>
+
+    <!-- ===== Scientific ===== -->
+    <section class="tab-pane" id="pane-sci">
+      <div class="calc-layout">
+        <div class="calc" id="calc">
+          <div class="calc-screen">
+            <div class="calc-badges"><span id="b-angle">DEG</span><span id="b-fmt">NORM</span><span id="b-2nd" class="hidden">2nd</span><span id="b-mem" class="hidden">M</span></div>
+            <input class="calc-expr" id="expr" spellcheck="false" autocomplete="off" placeholder="Type an expression, e.g. 0.5×9.8×3²" aria-label="Expression">
+            <div class="calc-prev" id="prev">&nbsp;</div>
+            <div class="calc-res" id="res">0</div>
+          </div>
+          <div class="calc-keys sci-keys" id="keys"></div>
         </div>
-        <div class="calc-keys" id="keys"></div>
+        <aside>
+          <div class="side-card"><h2>⚙️ Display</h2>
+            <div class="seg-row"><span>Answer format</span><div class="seg" id="fmt-seg"><button data-f="norm">Normal</button><button data-f="sci">Sci</button><button data-f="eng">Eng</button><button data-f="sig">Sig figs</button></div></div>
+            <div class="seg-row"><span>Significant figures</span><input type="number" id="digits" min="1" max="12" value="3"></div>
+            <div class="seg-row"><span>Angles</span><div class="seg" id="ang-seg"><button data-a="deg">Degrees</button><button data-a="rad">Radians</button></div></div>
+          </div>
+          <div class="side-card"><h2>🗃️ Memory &amp; variables</h2><div id="vars" class="vars"></div><p class="muted small">Press <b>STO</b> to store the last answer in A–D, then type A, B, C or D in any expression (e.g. <code>2A+B</code>).</p></div>
+          <div class="side-card"><h2>🔬 Physics constants</h2><div id="consts" class="consts"></div></div>
+          <div class="side-card"><h2>🕘 History <button class="link" id="hist-clear">clear</button></h2><div id="hist" class="hist"></div></div>
+        </aside>
       </div>
-      <aside>
-        <div class="side-card"><h2>🔬 Physics constants</h2><div id="consts" class="consts"></div></div>
-        <div class="side-card"><h2>🕘 History</h2><div id="hist" class="hist"><p class="muted">Your calculations appear here. Click one to reuse it.</p></div></div>
-        <div class="side-card tips"><h2>⌨️ Tips</h2><ul><li><b>EXP</b> means “× 10 to the power”: 3 EXP 8 = 3 × 10⁸.</li><li>Check that you're in <b>DEG</b> mode for angles in degrees.</li><li>Press <b>2nd</b> for sin⁻¹, cos⁻¹, tan⁻¹, 10ˣ and eˣ.</li></ul></div>
-      </aside>
-    </div>
+    </section>
+
+    <!-- ===== Graphing ===== -->
+    <section class="tab-pane" id="pane-graph">
+      <div class="graph-layout">
+        <aside class="graph-side">
+          <div class="side-card"><h2>✏️ Functions</h2><div id="fns"></div>
+            <div class="examples"><span>Try:</span><button data-ex="0.5*9.8*x^2">½gt²</button><button data-ex="20x-4.9x^2">projectile height</button><button data-ex="5+3x">x = x₀ + vt</button><button data-ex="10sin(x)">sine wave</button><button data-ex="100/x">inverse</button></div>
+            <p class="muted small">Use <b>x</b> as the variable. Angles in graphs use <b id="g-ang">radians</b>.</p>
+          </div>
+          <div class="side-card"><h2>🔍 Window</h2>
+            <div class="win-grid"><label>x min <input id="xmin" type="number" step="any"></label><label>x max <input id="xmax" type="number" step="any"></label><label>y min <input id="ymin" type="number" step="any"></label><label>y max <input id="ymax" type="number" step="any"></label></div>
+            <div class="row-btns"><button class="btn btn-ghost sm" id="g-zin">＋ Zoom in</button><button class="btn btn-ghost sm" id="g-zout">－ Zoom out</button><button class="btn btn-ghost sm" id="g-fit">↕ Fit y</button><button class="btn btn-ghost sm" id="g-reset">⟲ Reset</button></div>
+          </div>
+          <div class="side-card"><h2>📍 Key points</h2><div id="keypts" class="keypts"></div></div>
+        </aside>
+        <section class="graph-main">
+          <div class="graph-wrap"><canvas id="graph"></canvas><div class="trace" id="trace">Move over the graph to trace · drag to pan · scroll to zoom</div></div>
+          <div class="side-card"><h2>📋 Table of values <span class="tbl-ctl">start <input id="t-start" type="number" value="0" step="any"> step <input id="t-step" type="number" value="1" step="any"></span></h2><div id="vtable" class="vtable"></div></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===== Lab data ===== -->
+    <section class="tab-pane" id="pane-lab">
+      <div class="labcalc-layout">
+        <section>
+          <div class="side-card">
+            <div class="ld-head"><h2 id="ld-title">📊 Data</h2>
+              <div class="row-btns"><button class="btn btn-ghost sm" id="ld-sim">📓 Load from simulation</button><button class="btn btn-ghost sm" id="ld-example">✨ Example</button><button class="btn btn-ghost sm" id="ld-paste">📋 Paste CSV</button><button class="btn btn-ghost sm" id="ld-addrow">＋ Row</button><button class="btn btn-ghost sm" id="ld-addcol">＋ Column</button><button class="btn btn-ghost sm" id="ld-clear">🗑 Clear</button></div>
+            </div>
+            <div class="paste hidden" id="ld-pastebox"><textarea id="ld-pastetext" rows="5" placeholder="Paste data from a spreadsheet or CSV, e.g.&#10;time,distance&#10;0,0&#10;1,4.9&#10;2,19.6"></textarea><button class="btn btn-solid sm" id="ld-pasteok">Use this data</button></div>
+            <div class="ld-table-wrap"><table class="ld-table" id="ld-table"></table></div>
+          </div>
+          <div class="side-card"><h2>🎯 Error calculations</h2>
+            <div class="err-grid">
+              <div><h3>Percent error</h3><label>Measured <input id="pe-m" type="text" inputmode="decimal" placeholder="9.6"></label><label>Accepted <input id="pe-a" type="text" inputmode="decimal" placeholder="9.8"></label><div class="err-out" id="pe-out"></div></div>
+              <div><h3>Percent difference</h3><label>Value 1 <input id="pd-a" type="text" inputmode="decimal" placeholder="0.50"></label><label>Value 2 <input id="pd-b" type="text" inputmode="decimal" placeholder="0.48"></label><div class="err-out" id="pd-out"></div></div>
+            </div>
+          </div>
+        </section>
+        <section>
+          <div class="side-card"><div class="ld-head"><h2>📈 Graph &amp; best fit</h2>
+            <div class="row-btns"><label>Y <select id="ld-y"></select></label><label>X <select id="ld-x"></select></label><select id="ld-fit"><option value="lin">Linear y = mx + b</option><option value="prop">Proportional y = kx</option><option value="quad">Quadratic y = ax² + bx + c</option><option value="none">No fit line</option></select></div></div>
+            <canvas id="ld-canvas"></canvas>
+            <div id="ld-fitout" class="ld-fitout"></div>
+          </div>
+          <div class="side-card"><h2>🧮 Statistics</h2><div id="ld-stats" class="ld-stats"></div></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===== Vectors ===== -->
+    <section class="tab-pane" id="pane-vec">
+      <div class="vec-layout">
+        <div class="side-card"><h2>🧭 Vectors <small class="muted">angles from +x, counter-clockwise</small></h2>
+          <div class="seg-row"><span>Enter as</span><div class="seg" id="vec-mode"><button data-m="polar">Magnitude + angle</button><button data-m="comp">x, y components</button></div></div>
+          <div id="vec-rows"></div>
+          <div class="row-btns"><button class="btn btn-ghost sm" id="vec-add">＋ Add vector</button><button class="btn btn-ghost sm" id="vec-ex">✨ Example (hiker)</button></div>
+          <div id="vec-steps"></div>
+        </div>
+        <div class="side-card"><canvas id="vec-canvas"></canvas><div id="vec-res" class="vec-res"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== Kinematics ===== -->
+    <section class="tab-pane" id="pane-kin">
+      <div class="kin-layout">
+        <div class="side-card"><h2>🚀 Kinematics solver <small class="muted">constant acceleration</small></h2>
+          <p class="muted">Fill in <b>any 3</b> values and press Solve. The solver picks the right equations and shows every step.</p>
+          <div class="kin-grid" id="kin-grid"></div>
+          <div class="row-btns"><button class="btn btn-solid" id="kin-solve">🧮 Solve</button><button class="btn btn-ghost" id="kin-ff">🪂 Free fall (a = −9.8)</button><button class="btn btn-ghost" id="kin-ex">✨ Example</button><button class="btn btn-ghost" id="kin-clear">Clear</button></div>
+          <div class="kin-eqs"><b>The equations</b><span>v = v₀ + at</span><span>Δx = v₀t + ½at²</span><span>v² = v₀² + 2aΔx</span><span>Δx = ½(v₀ + v)t</span><span>Δx = vt − ½at²</span></div>
+        </div>
+        <div class="side-card"><h2>📝 Solution</h2><div id="kin-out"><p class="muted">Your step-by-step solution will appear here.</p></div></div>
+      </div>
+    </section>
   </main>
-  <footer class="site-footer">PhysicsLab · Scientific Calculator</footer>
+  <footer class="site-footer">PhysicsLab · Physics Calculator</footer>
   <script src="js/topics.js"></script>
   <script src="js/units.js"></script>
   <script src="js/formulas.js"></script>
   <script src="js/nav.js"></script>
-  <script src="js/calculator.js"></script>
+  <script src="js/calc-core.js"></script>
+  <script src="js/lab.js"></script>
+  <script src="js/calc-page.js"></script>
 </body>
 </html>

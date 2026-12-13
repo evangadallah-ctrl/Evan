@@ -171,6 +171,33 @@ F("percent-difference", ["momentum-lab"], "Percent difference",
   { D: ["% difference", "percent difference", "%", null, 1, 10, 1], a: ["p<sub>before</sub>", "momentum before", "kg·m/s", "momentum", 0.5, 3, 2], b: ["p<sub>after</sub>", "momentum after", "kg·m/s", "momentum", 0.5, 3, 2] },
   { D: ["|{a} − {b}| / (({a} + {b}) / 2) × 100", V => Math.abs(V.a - V.b) / ((V.a + V.b) / 2) * 100] });
 
+// One-sentence real-world situation for each formula (used in generated free-response problems)
+const PROBLEM_CONTEXT = {
+  "density": "A solid block of material is measured in the lab.", "percent-error": "A student measures a value in the lab and compares it with the accepted value.",
+  "slope": "Two points are read from a straight-line graph.", "displacement": "A runner moves along a straight track marked in meters.",
+  "avg-speed": "A car travels along a road.", "avg-velocity": "A cyclist rides along a straight road.",
+  "position-constant-v": "A cart rolls at a constant velocity along a straight track.", "position-equation": "A car accelerates uniformly along a straight road.",
+  "velocity-equation": "A car speeds up at a constant rate on a straight road.", "acceleration": "A car changes its velocity on a straight road.",
+  "displacement-accel": "A sled accelerates uniformly down a straight slope.", "timeless": "A plane accelerates uniformly down a runway.",
+  "average-velocity-dx": "A train speeds up uniformly on a straight track.", "freefall-v": "A rock is dropped from rest off a cliff (ignore air resistance).",
+  "freefall-h": "A ball is dropped from rest off a bridge (ignore air resistance).", "freefall-vh": "A stone falls from rest (ignore air resistance).",
+  "x-component": "A vector is drawn on an x–y grid, measured from the +x axis.", "y-component": "A vector is drawn on an x–y grid, measured from the +x axis.",
+  "magnitude": "A hiker's displacement is described by its x and y components.", "direction": "A vector's x and y components are known.",
+  "relative-1d": "Two cars drive along the same straight highway.", "relative-perp": "A boat heads straight across a river while the current pushes it downstream.",
+  "crossing-time": "A boat heads straight across a river.", "range": "A ball is launched from level ground (ignore air resistance).",
+  "flight-time": "A soccer ball is kicked from level ground (ignore air resistance).", "max-height": "A ball is launched from level ground (ignore air resistance).",
+  "horizontal-distance": "A ball rolls off a table and flies through the air.", "newton2": "A net force acts on a cart on a frictionless floor.",
+  "weight": "An object is near Earth's surface.", "incline-accel": "A block slides down a frictionless ramp.", "incline-normal": "A box rests on a ramp.",
+  "net-force": "A student pushes a crate across the floor while friction acts on it.", "friction": "A box slides across a rough surface.",
+  "friction-flat": "A crate slides across a level floor.", "work": "A person pulls a wagon with a rope.", "kinetic-energy": "A ball is moving through the air.",
+  "work-energy-theorem": "A force does work on a moving cart.", "potential-energy": "A box is lifted onto a high shelf.",
+  "energy-friction": "A block slides from rest down a rough ramp.", "conservation-energy": "A roller-coaster car moves along a frictionless track.",
+  "power": "A motor lifts a heavy load.", "power-fv": "An engine pushes a car at a steady speed.", "momentum": "An object moves in a straight line.",
+  "impulse": "A bat hits a baseball.", "impulse-momentum": "A moving object is brought to a stop by a constant force.",
+  "total-momentum": "Two carts move along a straight track.", "recoil": "Two objects start at rest and push apart, like a cannon firing a ball.",
+  "inelastic": "Two carts collide and stick together.", "elastic-1": "A cart hits a second cart that is at rest. The collision is elastic.",
+  "elastic-2": "A cart hits a second cart that is at rest. The collision is elastic.", "percent-difference": "In a momentum lab, the total momentum is measured before and after a collision."
+};
 const formulaById = id => FORMULAS.find(f => f.id === id);
 const formulasFor = lesson => FORMULAS.filter(f => f.lessons.includes(lesson));
 
@@ -222,10 +249,12 @@ function genProblem(f, unknown, rng) {
     if (unknown === "mu" && ans > 1.5) continue;
     values[unknown] = ans;
     const u = f.vars[unknown];
-    const known = Object.keys(f.vars).filter(k => k !== unknown && !(k === "g" && f.vars.g === G));
-    const parts = known.map(k => `the ${f.vars[k][1]} is ${withUnit(values[k], f.vars[k][2])}`);
-    const list = parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts.at(-1) : parts[0];
-    const q = `<b>${f.name}:</b> If ${list}, what is the ${u[1]} (<i>${u[0]}</i>)?${f.vars.g ? " Use g = 9.8 m/s²." : ""}`;
+    const known = Object.keys(f.vars).filter(k => k !== unknown);
+    const given = known.map(k => `<span class="gv"><i>${f.vars[k][0]}</i> = ${withUnit(values[k], f.vars[k][2])}<small>${f.vars[k][1]}</small></span>`).join("");
+    const ctx = PROBLEM_CONTEXT[f.id] || f.name + ".";
+    const q = `<div class="gf-ctx"><span class="gf-topic">${f.name}</span> ${ctx}</div>
+      <div class="gf"><div class="gf-given"><b>Given</b><div>${given}</div></div>
+      <div class="gf-find"><b>Find</b><span><i>${u[0]}</i> — the ${u[1]}${u[2] ? ` (in ${u[2]})` : ""}</span></div></div>`;
     return { q, ans, unit: u[2], values, steps: solutionSteps(f, unknown, values).html, formula: f, unknown };
   }
   return null;

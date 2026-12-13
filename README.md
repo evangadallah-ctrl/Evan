@@ -12,13 +12,18 @@ A full-year physics course with an interactive simulation for every hands-on les
 - **Drag with the mouse or a finger** in many simulations: aim the cannon, drag vector tips, walk the person, place the skater, push the crate and more
 - Each lesson page has learning goals, "Try this" challenges and Previous/Next buttons
 
+## Simulation lab tools (on every simulation)
+- **Toolbar:** ⏸ pause everything (Space), speed ¼× ½× 1× 2× (slow motion and fast forward), 📷 save a picture, ⛶ full screen (F)
+- **📓 Lab notebook:** live readings, ● Record (R) or ⏺ Auto-record while the simulation runs, a data table, a graph of any column against any other with a best-fit line, slope and R², ⬇ CSV export, and 🧮 Analyze in Calculator
+- **🖩 Floating calculator** (press C) on simulation, practice and tool pages. Click any live reading to insert it. Has ↺ Reset.
+
 ## Study tools
 | Page | What it does |
 |---|---|
-| **✏️ Practice & Review** (`practice.html`) | All 33 lessons of the year with 1,100+ questions: lots of multiple choice, fill in the blank (fewer than 10 per lesson), true/false and free response (calculations or written answers, depending on the lesson). Buttons: **Previous, Next, Hint, Check Answer, Worked Solution**. A correct answer turns the box **green**; a wrong answer turns it **red**. The worked solution unlocks after **3 incorrect tries** (or a correct answer). A correct number without a unit is counted, with a warning that a quiz or test would mark it wrong. |
+| **✏️ Practice & Review** (`practice.html`) | All 33 lessons of the year with 1,100+ questions: lots of multiple choice, fill in the blank (fewer than 10 per lesson), true/false and free response (calculation problems laid out as **Given / Find** with a real-world situation, or written answers, depending on the lesson). Buttons: **Previous, Next, Hint, Check Answer, Worked Solution**. A correct answer turns the box **green**; a wrong answer turns it **red**. The worked solution unlocks after **3 incorrect tries** (or a correct answer). A correct number without a unit is counted, with a warning that a quiz or test would mark it wrong. |
 | **🧮 Equation Solver** (`solver.html`) | Pick a formula, choose the unknown, enter values in any unit and get step-by-step working, plus practice problems with **Show answer** buttons |
 | **🔁 Unit Converter** (`converter.html`) | 16 categories (length, mass, time, speed, acceleration, force, energy, power, momentum, temperature, area, volume, density, pressure, angle, frequency) with quick buttons (cm→m, kg→g, °C→°F…), steps and practice |
-| **🖩 Scientific Calculator** (`calculator.html`) | Trig (DEG/RAD), inverse trig, powers, roots, logs, EXP, factorial, history and physics constants |
+| **🖩 Physics Calculator** (`calculator.html`) | 5 tabs, each with a **↺ Reset** button. **Scientific:** memory (M+ M− MR MC), STO into variables A–D, Normal/Sci/Eng/Sig-fig display, DEG/RAD, history, constants. **Graphing:** up to 4 functions, zoom and pan, trace, zeros, max/min, intersections, table of values. **Lab Data:** editable table, paste CSV or load from a simulation, statistics, linear/proportional/quadratic best fit, percent error and difference. **Vectors:** add or subtract up to 6 vectors, with components, a drawing and steps. **Kinematics:** enter any 3 of Δx, v₀, v, a, t and it solves the rest step by step. |
 | **📐 Formula Sheet** (`formulas.html`) | Every formula by quarter and lesson, with symbols, units and rearranged forms |
 | **📚 Review · All Lessons** button | In the header of every page: jump to Practice or the Simulation for any lesson |
 

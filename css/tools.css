@@ -266,3 +266,19 @@ textarea.qz-input { max-width: 100%; resize: vertical; line-height: 1.5; }
   .qz-options.tf { grid-template-columns: 1fr; }
   .qb.next { margin-left: 0; }
 }
+
+/* Given / Find problem layout */
+.gf-ctx { margin-bottom: 10px; line-height: 1.55; }
+.gf-topic { display: inline-block; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #fff; background: var(--qc, #6366f1); padding: 3px 9px; border-radius: 999px; margin-right: 6px; vertical-align: 2px; }
+.gf { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 10px; font-size: .98rem; }
+.gf > div { border-radius: 14px; padding: 10px 14px; }
+.gf b { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.gf-given { background: #eff6ff; border: 1.5px solid #bfdbfe; } .gf-given b { color: #1d4ed8; }
+.gf-given > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.gv { display: inline-flex; flex-direction: column; background: #fff; border: 1px solid #dbeafe; border-radius: 10px; padding: 5px 10px; font-weight: 700; color: #0f172a; }
+.gv i { font-family: "Cambria Math", Georgia, serif; }
+.gv small { font-weight: 500; font-size: .7rem; color: #64748b; }
+.gf-find { background: #fdf2f8; border: 1.5px solid #fbcfe8; } .gf-find b { color: #be185d; }
+.gf-find span { font-weight: 700; color: #831843; } .gf-find i { font-family: "Cambria Math", Georgia, serif; font-size: 1.15rem; }
+@media (max-width: 700px) { .gf { grid-template-columns: 1fr; } }
+.prob-q .pq { flex: 1; min-width: 0; }
