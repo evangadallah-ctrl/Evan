@@ -204,6 +204,13 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
 .pod div{width:130px;text-align:center;border-radius:16px 16px 6px 6px;padding:12px 8px;background:var(--c);color:#0d1828;font-weight:700;animation:grow .8s cubic-bezier(.2,1.3,.4,1) both}
 .pod div span{display:block;font:700 28px "Space Grotesk"}
 @keyframes grow{from{transform:scaleY(.2);transform-origin:bottom;opacity:0}}
+/* rules */
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rgrid .card{border-top:4px solid var(--c)}
+.rgrid h3{margin-bottom:8px}
+.rl{margin:0;padding-left:22px}.rl li{margin:6px 0}
+.rt td,.rt th{padding:6px 8px}
+@media(max-width:860px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 /* key */
 .key .q{padding:14px 0;border-bottom:1px solid #27426b}
 .key .q h3{font-size:17px;margin-bottom:4px}.key .a{color:var(--ok);font-weight:700}
@@ -222,7 +229,7 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
    <div><b>Rate Rescue</b><small>Bloodstream lab · rates of change · Evan 12B1</small></div>
   </div>
   <nav aria-label="Sections">
-   <a href="#briefing" data-v="briefing">Briefing</a><a href="#lab" data-v="lab">Lab</a><a href="#board" data-v="board">Challenge board</a><a href="#final" data-v="final">Final</a><a href="#key" data-v="key">Answer key</a>
+   <a href="#briefing" data-v="briefing">Briefing</a><a href="#rules" data-v="rules">Rules</a><a href="#lab" data-v="lab">Lab</a><a href="#board" data-v="board">Challenge board</a><a href="#final" data-v="final">Final</a><a href="#key" data-v="key">Answer key</a>
   </nav>
   <div class="clk" id="clk"><button id="clkGo" class="btn-teal">Start class timer</button><span class="ph" id="clkTxt" hidden></span><button id="clkRs" hidden aria-label="Reset class timer">Reset</button></div>
   <button id="snd" aria-pressed="true" aria-label="Sound on">♪ On</button>
@@ -272,7 +279,7 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
    <li>Type answers as decimals rounded to 2 places, for example <b class="mono">−4.41</b>. Units are already filled in.</li>
    <li>The timer is 60 s for 100–200 point tiles, 90 s for 300–400 point tiles, and 30 s for a steal.</li>
    <li>Using a hint halves the points for that tile.</li>
-  </ul></div>
+  </ul><p style="margin-top:10px"><a href="#rules" style="color:var(--gold);font-weight:700">Read the full rules →</a></p></div>
   <div class="card"><h3>What you will practise</h3><ul>
    <li>Average rate = slope of the secant line, <span class="nw">[C(b) − C(a)] / (b − a)</span></li>
    <li>Instantaneous rate = slope of the tangent line, C′(t)</li>
@@ -352,7 +359,7 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
 
 <!-- BOARD -->
 <section class="view" id="v-board">
- <div class="vhead"><div><h2>Challenge board</h2><p class="lead">The team that is glowing chooses a tile, but <b>every team solves it</b>. If the answering team misses, another team can steal. Work it out on paper, then type the answer. Every tile uses the presentation model C(t) = 40t / (t² + 1) mg/L.</p></div><button id="resetG">Reset game</button></div>
+ <div class="vhead"><div><h2>Challenge board</h2><p class="lead">The team that is glowing chooses a tile, but <b>every team solves it</b>. If the answering team misses, another team can steal. Work it out on paper, then type the answer. Every tile uses the presentation model C(t) = 40t / (t² + 1) mg/L.</p></div><div class="mrow" style="margin:0"><a href="#rules"><button>Rules</button></a><button id="resetG">Reset game</button></div></div>
  <div id="setup" class="card setup">
   <h3>Set up the teams</h3>
   <label>Number of teams <select id="nTeams"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
@@ -368,7 +375,7 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
 
 <!-- FINAL -->
 <section class="view" id="v-final">
- <div class="vhead"><div><h2>Final challenge: the Mean Value moment</h2><p class="lead">Each team bets up to all of its points. A correct answer wins the bet and a wrong answer loses it.</p></div></div>
+ <div class="vhead"><div><h2>Final challenge: the Mean Value moment</h2><p class="lead">Each team bets up to all of its points. A correct answer wins the bet and a wrong answer loses it.</p></div><a href="#rules"><button>Rules</button></a></div>
  <div class="fin">
   <div class="card">
    <p class="qt" style="margin-top:0">A patient takes 1000 mg at t = 0. Over the first 3 hours the level rises and then falls, but on average it changes at one fixed rate. <b>At what time t in (0, 3) is the level changing at exactly that average rate?</b></p>
@@ -383,6 +390,63 @@ tr.lim td{color:var(--gold);font-weight:700;border-bottom:0}
    <div class="mrow"><button class="btn-or" id="markF">Lock and mark answers</button><button id="solF">Show the solution</button></div>
    <div class="sol" id="finSol" hidden></div>
    <div class="pod" id="podium"></div>
+  </div>
+ </div>
+</section>
+
+<!-- RULES -->
+<section class="view" id="v-rules">
+ <div class="vhead"><div><h2>Rules of the activity</h2><p class="lead">Read these before you start. Teams play through four parts in order: Briefing, Lab, Challenge board and Final. The teacher's decision is final.</p></div><a href="#lab"><button class="btn-or">Start the lab</button></a></div>
+ <div class="rgrid">
+  <div class="card" style="--c:var(--gold)"><h3>Teams and roles</h3><ol class="rl">
+   <li>Form teams of 3 or 4 students.</li>
+   <li>Each team has three roles. The <b>Calculator</b> does the arithmetic. The <b>Grapher</b> works the graph and checks the answer makes sense. The <b>Speaker</b> gives the team's answer and explains it.</li>
+   <li>Rotate roles after every tile, so everyone gets a turn at each role.</li>
+   <li>Each team needs a calculator, paper and a pen. Page 1 of the answer key PDF can be used as a formula card.</li>
+  </ol></div>
+  <div class="card" style="--c:var(--teal)"><h3>Timing</h3><ol class="rl">
+   <li>The teacher presses <b>Start class timer</b> at the top of the page.</li>
+   <li>The activity runs in four parts: <span id="rTimes">Briefing, Lab, Challenge board, Final</span>.</li>
+   <li>When a part ends, a message appears saying it is time to move on, and the class moves on straight away.</li>
+   <li>If the board's time runs out, any tiles that have not been played are skipped.</li>
+  </ol></div>
+  <div class="card" style="--c:var(--sky)"><h3>Lab rules</h3><ol class="rl">
+   <li>Every team must answer <b>simulation questions 1–4</b>. Teams that finish early do questions 5–7 and the 5 missions.</li>
+   <li>Press <b>Set up the graph</b> to put the graph in the right position for the question.</li>
+   <li>On some questions the live readouts are hidden. Work the answer out on paper, then type it in.</li>
+   <li>You can try again as many times as you like. A hint and the answer are available, but use them only after a real attempt.</li>
+   <li>Missions are marked complete automatically when you get the graph into the right position.</li>
+  </ol></div>
+  <div class="card" style="--c:var(--or)"><h3>Challenge board rules</h3><ol class="rl">
+   <li>The team whose name is glowing chooses a tile.</li>
+   <li><b>Every team solves every tile</b> on paper, not only the team whose turn it is.</li>
+   <li>The choosing team's Speaker gives the answer before the timer runs out: 60 seconds for 100 and 200 point tiles, 90 seconds for 300 and 400 point tiles.</li>
+   <li>A correct answer wins the tile's points. If the team used a hint, it wins half.</li>
+   <li>A wrong answer, or running out of time, opens a <b>steal</b>. The first team to raise a hand, from the teams that have not tried yet, gets 30 seconds to answer and wins the points if it is correct.</li>
+   <li>If no team gets it, the solution is shown and nobody scores.</li>
+   <li>After every tile, the turn passes to the next team.</li>
+  </ol></div>
+  <div class="card" style="--c:var(--red)"><h3>Final challenge rules</h3><ol class="rl">
+   <li>Every team answers the same Mean Value Theorem problem.</li>
+   <li>Before answering, each team bets any number of points from 0 up to its current score.</li>
+   <li>Each team writes its answer for t in hours, rounded to 2 decimal places, and the teacher types it in.</li>
+   <li>A correct answer wins the bet, and a wrong answer loses it.</li>
+   <li>The team with the most points after the final wins.</li>
+  </ol></div>
+  <div class="card" style="--c:var(--pink)"><h3>Answers and fair play</h3><ol class="rl">
+   <li>Type answers as decimals rounded to 2 places, for example <b class="mono">−4.41</b>. Fractions such as −600/289 also work. Units are already shown.</li>
+   <li>Answers within the small rounding range shown in the answer key are marked correct.</li>
+   <li>Only the Speaker of the answering team gives the answer. Shouted answers from other teams do not count, and they lose that team its chance to steal.</li>
+   <li>The teacher can correct any score with the − and + buttons.</li>
+  </ol></div>
+  <div class="card" style="--c:var(--ok);grid-column:1/-1"><h3>Points at a glance</h3>
+   <div class="scroll"><table class="rt"><thead><tr><th>Situation</th><th>Points</th></tr></thead><tbody>
+    <tr><td>Correct answer on a 100 / 200 / 300 / 400 point tile</td><td>100 / 200 / 300 / 400</td></tr>
+    <tr><td>Correct answer after using a hint</td><td>Half the tile's points</td></tr>
+    <tr><td>Correct steal</td><td>The tile's points (half if a hint was used)</td></tr>
+    <tr><td>Wrong answer or out of time</td><td>0, and other teams can steal</td></tr>
+    <tr><td>Final challenge</td><td>+ bet if correct, − bet if wrong</td></tr>
+   </tbody></table></div>
   </div>
  </div>
 </section>
@@ -754,7 +818,7 @@ const PH=[{k:'briefing',n:'Briefing',w:2},{k:'lab',n:'Lab',w:6},{k:'board',n:'Ch
 let total=25,CK={run:false,t0:0,acc:0,ph:-1};
 try{const v=+localStorage.getItem('rateRescue.len');if([15,20,25,30].includes(v))total=v}catch(e){}
 const phases=()=>{let a=0;return PH.map(p=>{const s=Math.round(a/25*total)*60;a+=p.w;return{...p,s,e:Math.round(a/25*total)*60}})};
-function renderPlan(){phases().forEach((p,i)=>$('#pt'+i).textContent=`${p.s/60}–${p.e/60} min`);$('#lenTag').textContent=`Part 4 · Interactive activity · ${total} minutes`;$('#len').value=total}
+function renderPlan(){phases().forEach((p,i)=>$('#pt'+i).textContent=`${p.s/60}–${p.e/60} min`);$('#rTimes').textContent=phases().map(p=>`${p.n} (${p.s/60}–${p.e/60} min)`).join(', ')+`. The total is ${total} minutes`;$('#lenTag').textContent=`Part 4 · Interactive activity · ${total} minutes`;$('#len').value=total}
 $('#len').onchange=e=>{total=+e.target.value;try{localStorage.setItem('rateRescue.len',total)}catch(err){}renderPlan();ckTick()};
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function toast(t,href){$('#toastTxt').textContent=t;$('#toastGo').hidden=!href;$('#toastGo').href=href||'#';$('#toast').hidden=false;tone([660,880,1100],.14,'triangle')}
@@ -771,7 +835,7 @@ renderPlan();
 
 /* ---------- ROUTER ---------- */
 let view='briefing';
-function route(){const v=(location.hash||'#briefing').slice(1),ok=['briefing','lab','board','final','key'].includes(v)?v:'briefing';view=ok;
+function route(){const v=(location.hash||'#briefing').slice(1),ok=['briefing','rules','lab','board','final','key'].includes(v)?v:'briefing';view=ok;
  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
  if(ok==='board')renderGame();if(ok==='final')renderFinal();renderScores();scrollTo(0,0)}
 addEventListener('hashchange',route);
