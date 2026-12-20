@@ -171,7 +171,23 @@ function createQuiz(root, questions, opts = {}) {
   const S = q => {
     const st = states[q.key] || (states[q.key] = { tries: 0, status: saved[q.key] === "right" ? "done-before" : null });
     if (st.status === "given") { st.status = null; st.viewedSol = true; st.showSol = false; } // old "solution shown" → editable again
+    if (!st.wrongVals) st.wrongVals = st.tries ? Array.from({ length: st.tries }, (_, k) => "old" + k) : [];
     return st;
+  };
+  // how many DIFFERENT wrong answers unlock the worked solution (true/false only has one wrong answer)
+  const need = q => q.type === "tf" ? 1 : q.type === "mc" ? Math.min(3, q.options.length - 1) : 3;
+  const unlocked = (q, st) => st.wrongVals.length >= need(q);
+  const answerKey = (q, st) => q.type === "mc" || q.type === "tf" ? String(st.sel) : String(st.value || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const plain = h => String(h).replace(/<sup>(-?\d+)<\/sup>/g, "^$1").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  function finalLine(q) {
+    const d = document.createElement("div"); d.innerHTML = q.solution;
+    const lis = d.querySelectorAll("ol.steps > li");
+    if (lis.length) { const last = lis[lis.length - 1].querySelector("div"); return last ? plain(last.innerHTML) : ""; }
+    return "";
+  }
+  const MSG = {
+    start: `<div class="fb neutral">Answer the question, then check your work.</div>`,
+    changed: `<div class="fb neutral">Answer changed. Check the new answer when you are ready.</div>`
   };
 
   function answerHTML(q, st) {
@@ -196,10 +212,14 @@ function createQuiz(root, questions, opts = {}) {
 
   function render(animate) {
     const q = questions[i], st = S(q), t = TYPE_INFO[q.type];
-    const canSol = st.tries >= 3; // the worked solution unlocks ONLY after 3 incorrect tries
-    const triesLeft = Math.max(0, 3 - st.tries);
+    const canSol = unlocked(q, st); // unlocks ONLY after enough DIFFERENT wrong answers
+    const triesLeft = Math.max(0, need(q) - st.wrongVals.length);
+    const done = questions.filter(x => { const s2 = states[x.key]; return s2 && (s2.status === "right" || s2.status === "done-before"); }).length;
+    const pct = Math.round(done / questions.length * 100);
+    const vid = opts.video ? opts.video(q) : null;
     root.innerHTML = `
       <div class="qz ${animate ? "slide" : ""}">
+        <div class="qz-progress" title="${done} of ${questions.length} correct"><div class="qz-progress-bar"><i style="width:${pct}%"></i></div><b>${pct}%</b></div>
         <div class="qz-top">
           <span class="qz-count">Question <b>${i + 1}</b> of ${questions.length}</span>
           <span class="qz-type" style="--tc:${t.color}">${q.section ? q.section : `${t.icon} ${q.cls ? (q.type === "mc" ? "Class problem · choice" : "Class problem") : t.label}`}</span>${q.points ? `<span class="qz-pts">${q.points} pt${q.points > 1 ? "s" : ""}</span>` : ""}
@@ -207,25 +227,44 @@ function createQuiz(root, questions, opts = {}) {
         </div>
         <div class="qz-map">${questions.map((x, k) => { const s = states[x.key] || {}; const c = s.status === "right" || (s.status === "done-before") ? "right" : s.viewedSol ? "given" : s.tries ? "tried" : ""; return `<button class="dot ${c} ${k === i ? "cur" : ""}" data-go="${k}" title="Question ${k + 1}">${k + 1}</button>`; }).join("")}</div>
         <div class="qz-q">${q.q.replace("___", '<span class="blank">______</span>')}</div>
-        <div class="qz-answer">${answerHTML(q, st)}</div>
-        <div class="qz-feedback">${st.fb || ""}</div>
+        <div class="qz-answer-row ${vid ? "has-video" : ""}">
+          <div><div class="qz-label">Your answer</div><div class="qz-answer">${answerHTML(q, st)}</div></div>
+          ${vid ? `<a class="qz-video" href="https://www.youtube.com/results?search_query=${encodeURIComponent(vid + " physics")}" target="_blank" rel="noopener"><small>Related video</small><b>${vid}</b><span>YouTube · lesson videos</span><em>Watch on YouTube ↗</em></a>` : ""}
+        </div>
+        <div class="qz-status">${st.status === "right" ? (canSol ? "Worked solution is available." : "") : canSol ? "Worked solution is available." : `${triesLeft} distinct wrong value${triesLeft === 1 ? "" : "s"} remaining.`}</div>
+        <div class="qz-feedback">${st.fb || MSG.start}</div>
         <div class="qz-hint ${st.showHint ? "" : "hidden"}">💡 <b>Hint:</b> ${q.hint || "Re-read the question carefully."}</div>
         <div class="qz-solution ${st.showSol ? "" : "hidden"}"><h4>📘 Worked Solution</h4>${q.solution}</div>
         <div class="qz-btns">
           <button class="btn qb prev" ${i === 0 ? "disabled" : ""}>◀ Previous</button>
           <button class="btn qb hint">💡 Hint</button>
           <button class="btn qb check" ${st.status === "right" ? "disabled" : ""}>✓ Check Answer</button>
-          <button class="btn qb sol ${st.showSol ? "open" : ""}" ${canSol ? "" : "disabled"} title="${canSol ? (st.showSol ? "Hide the worked solution" : "Show the worked solution") : `Unlocks after 3 incorrect tries (${triesLeft} left)`}">${canSol ? (st.showSol ? "🙈 Hide Solution" : "📘 Worked Solution") : `🔒 Worked Solution <small>(${triesLeft} ${triesLeft === 1 ? "try" : "tries"} left)</small>`}</button>
+          <button class="btn qb sol ${st.showSol ? "open" : ""}" ${canSol ? "" : "disabled"} title="${canSol ? (st.showSol ? "Hide the worked solution" : "Show the worked solution") : `Unlocks after ${triesLeft} more different wrong answer${triesLeft === 1 ? "" : "s"}`}">${canSol ? (st.showSol ? "🙈 Hide Solution" : "📘 Worked Solution") : "🔒 Worked Solution"}</button>
           <button class="btn qb next">${i === questions.length - 1 ? (opts.onEnd ? "Finish 🎉" : "Next ▶") : "Next ▶"}</button>
         </div>
       </div>`;
+    const sol = root.querySelector(".qz-solution"), ol = sol.querySelector("ol.steps");
+    if (ol) {
+      const lis = [...ol.children];
+      const work = document.createElement("div"); work.className = "sol-box sol-work"; work.innerHTML = `<small>Relationship and work</small>`;
+      const fin = document.createElement("div"); fin.className = "sol-box sol-final"; fin.innerHTML = `<small>Final result and check</small>`;
+      const last = lis.pop();
+      if (lis.length) { const ol2 = document.createElement("ol"); ol2.className = "steps"; lis.forEach(li => ol2.appendChild(li)); work.appendChild(ol2); }
+      const fd = document.createElement("div"); fd.className = "sol-final-text"; fd.innerHTML = last ? last.querySelector("div").innerHTML : ""; fin.appendChild(fd);
+      ol.replaceWith(...(lis.length ? [work, fin] : [fin]));
+    } else {
+      const box = document.createElement("div"); box.className = "sol-box sol-work"; box.innerHTML = `<small>Explanation</small>`;
+      [...sol.childNodes].filter(n => !(n.tagName === "H4")).forEach(n => box.appendChild(n)); sol.appendChild(box);
+    }
     bind();
   }
 
   function bind() {
     const q = questions[i], st = S(q);
     root.querySelectorAll(".qz-opt").forEach(b => b.onclick = () => {
-      st.sel = q.type === "mc" ? +b.dataset.k : b.dataset.v === "true"; st.lastOk = null; st.checked = null; st.fb = ""; st.showSol = false;
+      const wasChecked = st.lastOk !== null && st.lastOk !== undefined;
+      st.sel = q.type === "mc" ? +b.dataset.k : b.dataset.v === "true"; st.lastOk = null; st.checked = null; st.showSol = false;
+      st.fb = wasChecked || st.fb ? MSG.changed : "";
       render(); opts.onSave && opts.onSave();
     });
     const inp = root.querySelector(".qz-input");
@@ -233,7 +272,10 @@ function createQuiz(root, questions, opts = {}) {
       let saveT;
       inp.oninput = () => {
         st.value = inp.value;
-        if (st.lastOk !== null) { st.lastOk = null; inp.classList.remove("ok", "bad"); }
+        if (st.lastOk === true || st.lastOk === false || (st.fb && st.fb !== MSG.changed)) {
+          st.lastOk = null; inp.classList.remove("ok", "bad");
+          st.fb = MSG.changed; root.querySelector(".qz-feedback").innerHTML = MSG.changed;
+        }
         if (st.showSol) { // start typing → hide the solution again (the button stays unlocked)
           st.showSol = false;
           root.querySelector(".qz-solution").classList.add("hidden");
@@ -245,7 +287,7 @@ function createQuiz(root, questions, opts = {}) {
     root.querySelector(".next").onclick = () => { if (i < questions.length - 1) { i++; render(true); } else if (opts.onEnd) opts.onEnd(); };
     root.querySelector(".hint").onclick = () => { st.showHint = !st.showHint; render(); opts.onSave && opts.onSave(); };
     root.querySelector(".sol").onclick = () => {
-      if (st.tries < 3) return;
+      if (!unlocked(q, st)) return;
       st.showSol = !st.showSol;
       if (st.showSol && st.status !== "right") st.viewedSol = true; // in the exam, a viewed solution scores 0
       render(); opts.onChange && opts.onChange(); opts.onSave && opts.onSave();
@@ -260,19 +302,20 @@ function createQuiz(root, questions, opts = {}) {
     st.checked = st.sel; st.lastOk = r.ok;
     if (r.ok) {
       st.status = "right";
-      st.fb = `<div class="fb good">✅ <b>Correct!</b> Great job.</div>` + (r.unitWarn ? `<div class="fb warn">⚠️ <b>Correct here, but you forgot the unit!</b> On the calculator this answer counts as right, but <b>on a test or exam an answer without a unit will be marked wrong.</b> Write it as <b>${q.answerText || withUnit(q.ans, q.unit)}</b>.</div>` : "");
+      const fl = finalLine(q);
+      st.fb = `<div class="fb good">✓ <b>Correct.</b> ${fl}</div>` + (r.unitWarn ? `<div class="fb warn">⚠️ <b>Correct here, but you forgot the unit!</b> On the calculator this answer counts as right, but <b>on a test or exam an answer without a unit will be marked wrong.</b> Write it as <b>${q.answerText || withUnit(q.ans, q.unit)}</b>.</div>` : "");
       if (opts.topic) Progress.set(opts.topic, q.key, "right");
       render();
       confetti(root.querySelector(".check"));
     } else {
-      st.tries++;
-      if (st.tries === 3) {
-        st.fb = `<div class="fb bad">❌ <b>Incorrect.</b> ${r.msg || ""} You've used 3 tries — the <b>📘 Worked Solution</b> button is now unlocked. Keep trying, or open it when you're ready.</div>`;
-      } else if (st.tries > 3) {
-        st.fb = `<div class="fb bad">❌ <b>Incorrect.</b> ${r.msg || "Try again"} — or open the <b>📘 Worked Solution</b>.</div>`;
-      } else {
-        st.fb = `<div class="fb bad">❌ <b>Incorrect.</b> ${r.msg || "Try again!"} <span class="tries">${3 - st.tries} ${3 - st.tries === 1 ? "try" : "tries"} left before the worked solution unlocks.</span></div>`;
-      }
+      const k = answerKey(q, st), repeat = st.wrongVals.includes(k);
+      const wasLocked = !unlocked(q, st);
+      if (!repeat) st.wrongVals.push(k);
+      st.tries = st.wrongVals.length;
+      const extra = r.msg ? `<div class="fb-detail">${r.msg}</div>` : "";
+      if (repeat) st.fb = `<div class="fb bad">Not yet. You already tried that answer — it doesn't count again. Try a different value.${extra}</div>`;
+      else if (wasLocked && unlocked(q, st)) st.fb = `<div class="fb bad">Not yet. Recheck your response.${extra}<div class="fb-detail">The <b>📘 Worked Solution</b> is now available — keep trying, or open it when you're ready.</div></div>`;
+      else st.fb = `<div class="fb bad">Not yet. Recheck your response.${extra}</div>`;
       render();
       const box = root.querySelector(".qz-answer"); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
     }

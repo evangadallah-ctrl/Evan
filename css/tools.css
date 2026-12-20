@@ -324,3 +324,28 @@ textarea.qz-input { max-width: 100%; resize: vertical; line-height: 1.5; }
 .prev-parts { margin: 6px 0 4px; padding: 8px 12px; border-radius: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; font-size: .88rem; color: #475569; line-height: 1.5; }
 .prev-parts b { color: #334155; }
 .qb.sol small { font-weight: 600; opacity: .85; } .qb.sol.open { background: linear-gradient(135deg, #475569, #334155); }
+
+/* ===== Practice card: solving flow (progress, status line, related video, solution boxes) ===== */
+.qz-progress { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.qz-progress-bar { flex: 1; height: 10px; border-radius: 99px; background: #e2e8f0; overflow: hidden; }
+.qz-progress-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #22c55e, #10b981); transition: width .5s ease; }
+.qz-progress b { font-size: .85rem; color: #16a34a; min-width: 40px; text-align: right; }
+.qz-label { font-size: .85rem; font-weight: 800; color: #334155; margin-bottom: 6px; }
+.qz-answer-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.qz-answer-row.has-video { grid-template-columns: minmax(0, 1fr) 210px; }
+.qz-answer-row .qz-input { max-width: 100%; }
+.qz-video { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 14px; text-decoration: none; background: linear-gradient(135deg, #fff1f2, #fdf2f8); border: 1.5px solid #fecdd3; transition: transform .15s, box-shadow .15s; }
+.qz-video:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(225,29,72,.15); }
+.qz-video small { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: #e11d48; }
+.qz-video b { color: #0f172a; font-size: .95rem; line-height: 1.25; }
+.qz-video span { font-size: .75rem; color: #64748b; }
+.qz-video em { font-style: normal; font-size: .8rem; font-weight: 800; color: #2563eb; text-decoration: underline; margin-top: 4px; }
+.qz-status { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 800; color: #0f172a; }
+.fb.neutral { background: #f8fafc; color: #334155; border: 1px solid #e2e8f0; }
+.fb-detail { margin-top: 4px; font-size: .9rem; }
+.sol-box { border-radius: 12px; padding: 10px 14px; margin-top: 10px; }
+.sol-box > small { display: block; font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.sol-work { background: #fff; border: 1px solid #e0e7ff; } .sol-work > small { color: #6366f1; }
+.sol-final { background: #ecfdf5; border: 1.5px solid #86efac; } .sol-final > small { color: #15803d; }
+.sol-final-text { font-size: 1.1rem; font-weight: 800; color: #14532d; }
+@media (max-width: 760px) { .qz-answer-row.has-video { grid-template-columns: 1fr; } }

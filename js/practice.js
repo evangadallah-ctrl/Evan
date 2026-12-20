@@ -82,7 +82,7 @@
         ${fs.length ? `<div class="side-card"><h2>📐 Formulas for this lesson</h2>${fs.map(f => `<a class="formula-mini" href="solver.html?f=${f.id}"><span>${f.name}</span><b>${eqHTML(f)}</b></a>`).join("")}</div>` : ""}
         <div class="side-card tips"><h2>ℹ️ How it works</h2><ul>
           <li><b class="g">Green box</b> = correct, <b class="r">red box</b> = incorrect.</li>
-          <li>The <b>Worked Solution</b> unlocks only after <b>3 incorrect tries</b>. It never opens by itself, and it hides again when you start typing.</li>
+          <li>The <b>Worked Solution</b> unlocks after <b>3 different wrong answers</b> (typing the same wrong answer again doesn't count). It never opens by itself, and it hides again when you change your answer.</li>
           <li>📘 <b>Class problems</b> come from your lesson slides. Use <b>g = 9.81 m/s²</b>.</li>
           <li>Rounding answers are checked digit by digit, using the class rule: an exact 5 rounds to make the kept digit <b>even</b>.</li>
           <li>Number answers without a unit are counted here, but <b>on the exam you need the unit!</b></li>
@@ -130,6 +130,7 @@
   function renderQuiz() {
     createQuiz($("quiz"), filtered(), {
       topic: id, states, onChange: renderScore, onSave: saveWork,
+      video: q => isExam ? (topicById(q.lesson) || {}).title : topic.title,
       onEnd: isExam ? () => { renderScore(); alert(`Exam finished! Your score: ${scoreText()}`); } : next ? () => { if (confirm(`Great work! Go to the next lesson: ${next.title}?`)) location.href = `practice.html?id=${next.id}`; } : null
     });
     renderScore();
