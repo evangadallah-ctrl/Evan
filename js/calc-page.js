@@ -6,7 +6,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const KEY = "physlab-calc";
 const DEF = { deg: true, fmt: "norm", digits: 3, M: 0, vars: { A: 0, B: 0, C: 0, D: 0 }, ans: 0, hist: [], fns: ["0.5*9.8*x^2", "20x-4.9x^2", "", ""], win: [-2, 10, -10, 60], gdeg: false, vmode: "polar", vecs: null };
 let S = Object.assign(JSON.parse(JSON.stringify(DEF)), (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(KEY + "-at", String(Date.now())); } catch (e) {} if (typeof calcBar !== "undefined" && calcBar) calcBar.saved(); };
+let calcBar;
 const num = v => { const p = parseAnswer(String(v).trim()); return p && String(v).trim() !== "" ? p.value : NaN; };
 const F = (v, d) => CalcCore.pretty(CalcCore.format(v, d ? "sig" : S.fmt, d || S.digits));
 function resetBtn(pane, label, fn) {
@@ -106,7 +107,7 @@ function drawHist() {
 function drawVars() {
   $("vars").innerHTML = [["Ans", S.ans], ["M", S.M], ...Object.entries(S.vars)].map(([k, v]) => `<button data-var="${k}" class="${stoMode && "ABCD".includes(k) ? "sto" : ""}"><b>${k}</b><span>${CalcCore.format(v)}</span></button>`).join("");
 }
-const CONSTS = [["g", "9.8", "m/s²", "gravity on Earth"], ["c", "3.00E8", "m/s", "speed of light"], ["G", "6.674E-11", "N·m²/kg²", "gravitational constant"], ["h", "6.626E-34", "J·s", "Planck's constant"], ["e⁻", "1.602E-19", "C", "elementary charge"], ["k", "8.99E9", "N·m²/C²", "Coulomb's constant"], ["Nₐ", "6.022E23", "/mol", "Avogadro's number"], ["mₑ", "9.109E-31", "kg", "electron mass"], ["atm", "101325", "Pa", "1 atmosphere"], ["hp", "746", "W", "1 horsepower"], ["R", "8.314", "J/(mol·K)", "gas constant"], ["σ", "5.67E-8", "W/m²K⁴", "Stefan–Boltzmann"]];
+const CONSTS = [["g", "9.81", "m/s²", "gravity on Earth"], ["c", "3.00E8", "m/s", "speed of light"], ["G", "6.674E-11", "N·m²/kg²", "gravitational constant"], ["h", "6.626E-34", "J·s", "Planck's constant"], ["e⁻", "1.602E-19", "C", "elementary charge"], ["k", "8.99E9", "N·m²/C²", "Coulomb's constant"], ["Nₐ", "6.022E23", "/mol", "Avogadro's number"], ["mₑ", "9.109E-31", "kg", "electron mass"], ["atm", "101325", "Pa", "1 atmosphere"], ["hp", "746", "W", "1 horsepower"], ["R", "8.314", "J/(mol·K)", "gas constant"], ["σ", "5.67E-8", "W/m²K⁴", "Stefan–Boltzmann"]];
 $("consts").innerHTML = CONSTS.map(([s, v, u, n], i) => `<button data-c="${i}"><b>${s}</b><span>${v.replace(/E(-?\d+)/, " × 10<sup>$1</sup>")} ${u}</span><small>${n}</small></button>`).join("");
 $("consts").onclick = e => { const b = e.target.closest("[data-c]"); if (b) insertSci(CONSTS[+b.dataset.c][1]); };
 $("keys").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { flash(b); pressSci(b.dataset.v); } };
@@ -259,7 +260,7 @@ resetBtn("pane-graph", "graph", () => { S.fns = ["", "", "", ""]; S.win = [-10, 
 // 3) LAB DATA
 // =====================================================================
 let LD = (() => { try { return JSON.parse(localStorage.getItem("physlab-calc-lab")); } catch (e) { return null; } })() || { title: "My data", columns: ["x", "y"], rows: [["", ""], ["", ""], ["", ""], ["", ""], ["", ""]], x: 0, y: 1, fit: "lin" };
-const saveLD = () => { try { localStorage.setItem("physlab-calc-lab", JSON.stringify(LD)); } catch (e) {} };
+const saveLD = () => { try { localStorage.setItem("physlab-calc-lab", JSON.stringify(LD)); } catch (e) {} calcBar && calcBar.saved(); };
 function maybeLoadSim(force) {
   let d; try { d = JSON.parse(localStorage.getItem("physlab-labdata")); } catch (e) {}
   if (!d || !d.rows || (!force && d.at === LD.fromSim)) { if (force) toastCalc("No simulation data yet — record data in a simulation's 📓 Lab notebook first."); return; }
@@ -463,9 +464,32 @@ $("kin-grid").addEventListener("keydown", e => { if (e.key === "Enter") solveKin
 $("kin-grid").addEventListener("input", e => e.target.classList.remove("solved"));
 const clearKin = () => { KV.forEach(([k]) => { $("k-" + k).value = ""; $("k-" + k).classList.remove("solved"); }); $("kin-out").innerHTML = `<p class="muted">Your step-by-step solution will appear here.</p>`; };
 $("kin-clear").onclick = clearKin;
-$("kin-ff").onclick = () => { $("k-a").value = -9.8; $("k-a").classList.remove("solved"); toastCalc("a = −9.8 m/s² (up is positive). Add two more values."); };
+$("kin-ff").onclick = () => { $("k-a").value = -9.81; $("k-a").classList.remove("solved"); toastCalc("a = −9.81 m/s² (up is positive). Add two more values."); };
 $("kin-ex").onclick = () => { clearKin(); $("k-v0").value = 0; $("k-a").value = 3; $("k-t").value = 4; solveKin(); };
 resetBtn("pane-kin", "kinematics", () => { clearKin(); toastCalc("↺ Kinematics solver reset"); });
+
+// ---------------- Saved work · Reset · Export PDF ----------------
+calcBar = createWorkBar($("calc-workbar"), {
+  resetLabel: "Reset", resetTitle: "Reset the calculator tab you are on",
+  onReset() {
+    const t = document.querySelector(".tab-pane.active"), b = t && t.querySelector(".reset-btn");
+    if (b && confirm(`Reset the ${document.querySelector("#calc-tabs .active").textContent.trim()} tab?`)) b.click();
+  },
+  onExport() {
+    const pane = document.querySelector(".tab-pane.active"), name = document.querySelector("#calc-tabs .active").textContent.trim();
+    const clone = pane.cloneNode(true);
+    // canvases → images, inputs → their values
+    const srcC = pane.querySelectorAll("canvas"), dstC = clone.querySelectorAll("canvas");
+    dstC.forEach((c, i) => { const img = document.createElement("img"); try { img.src = srcC[i].toDataURL("image/png"); } catch (e) {} c.replaceWith(img); });
+    const srcI = pane.querySelectorAll("input, textarea, select"), dstI = clone.querySelectorAll("input, textarea, select");
+    dstI.forEach((el, i) => { const o = srcI[i]; const sp = document.createElement("b"); sp.textContent = o.tagName === "SELECT" ? (o.options[o.selectedIndex] || {}).text || "" : o.value; if (o.type === "checkbox") sp.textContent = o.checked ? "☑" : "☐"; el.replaceWith(sp); });
+    let extra = "";
+    if (pane.id === "pane-sci") extra = `<h2>History</h2><table><tr><th style="text-align:left">Expression</th><th>Answer</th></tr>${S.hist.map(([e, r]) => `<tr><td style="text-align:left">${esc(e)}</td><td>${esc(r)}</td></tr>`).join("") || "<tr><td colspan=2>No calculations yet</td></tr>"}</table>`;
+    printDocument(`Physics Calculator — ${name}`, `<h1>Physics Calculator — ${name}</h1><div class="meta"><span>Date: <b>${new Date().toLocaleDateString()}</b></span></div><div class="name">Name: <span>&nbsp;</span></div>${pane.id === "pane-sci" ? extra : clone.innerHTML}`);
+  }
+});
+try { const at = +localStorage.getItem(KEY + "-at"); if (at) calcBar.saved(at); } catch (e) {}
+try { const lt = localStorage.getItem("physlab-calc-lab"); if (lt) {} } catch (e) {}
 
 // ---------------- start ----------------
 drawKeys(); badges(); drawHist(); drawVars(); preview();

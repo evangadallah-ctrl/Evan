@@ -4,7 +4,7 @@ const CalcWidget = (() => {
   const KEY = "physlab-calcwidget";
   const st = Object.assign({ open: false, x: null, y: null, deg: true, hist: [], ans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
-  const CONSTS = [["g", "9.8", "gravity (m/s²)"], ["c", "3E8", "speed of light (m/s)"], ["G", "6.674E-11", "gravitational const."], ["h", "6.626E-34", "Planck's const."], ["e⁻", "1.602E-19", "electron charge (C)"], ["k", "8.99E9", "Coulomb's const."], ["Nₐ", "6.022E23", "Avogadro's number"], ["mₑ", "9.109E-31", "electron mass (kg)"]];
+  const CONSTS = [["g", "9.81", "gravity (m/s²)"], ["c", "3E8", "speed of light (m/s)"], ["G", "6.674E-11", "gravitational const."], ["h", "6.626E-34", "Planck's const."], ["e⁻", "1.602E-19", "electron charge (C)"], ["k", "8.99E9", "Coulomb's const."], ["Nₐ", "6.022E23", "Avogadro's number"], ["mₑ", "9.109E-31", "electron mass (kg)"]];
   const KEYS = [["DEG", "mode"], ["Ans", "Ans"], ["x²", "²"], ["C", "clear"], ["⌫", "back"],
     ["sin", "sin("], ["cos", "cos("], ["tan", "tan("], ["√", "√("], ["xʸ", "^"],
     ["7", "7"], ["8", "8"], ["9", "9"], ["÷", "÷"], ["(", "("],

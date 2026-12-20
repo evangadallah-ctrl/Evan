@@ -17,6 +17,12 @@ A full-year physics course with an interactive simulation for every hands-on les
 - **📓 Lab notebook:** live readings, ● Record (R) or ⏺ Auto-record while the simulation runs, a data table, a graph of any column against any other with a best-fit line, slope and R², ⬇ CSV export, and 🧮 Analyze in Calculator
 - **🖩 Floating calculator** (press C) on simulation, practice and tool pages. Click any live reading to insert it. Has ↺ Reset.
 
+## Class problems and the midterm
+- **📘 Class problems:** 182 problem parts based on the Grade 12 lesson slides 1.3–3.4 (units, significant figures, motion, acceleration, free fall). They are re-worded, with the numbers and methods kept and the source lesson and problem number cited. Each has a Given/Find layout and worked steps. Rounding answers are checked digit by digit using the class rule (an exact 5 rounds to make the kept digit even). There are clear messages for a wrong sign, the wrong number of significant figures, or an answer not in scientific notation. g = 9.81 m/s².
+- **🎯 Midterm (MEX) practice exam** (`practice.html?id=midterm`): the real exam's format (20 MC, 10 T/F, 10 fill-in, 10 short response, 40 points problem solving, 10 points critical thinking = 100 points), with section scores and a 🎲 new version button.
+- **Saved work · Reset · Export PDF** bar on every practice page and the calculator. Answers, tries and hints are saved automatically and restored when you come back. Export PDF prints your work, optionally with answers and worked solutions.
+- Lessons show their class lesson number (e.g. "📘 Class lesson 3.2").
+
 ## Study tools
 | Page | What it does |
 |---|---|

@@ -86,10 +86,11 @@ function buildQuestions(topicId, epoch = 0) {
     out.push({ key: "num" + i, type: "num", gen: true, q: p.q, ans: p.ans, unit: p.unit, hint: p.hint, solution: p.steps, sci: p.sci });
   }
   (bank.wr || []).forEach((w, i) => out.push({ key: "wr" + i, type: "wr", q: w[0], keywords: w[1], need: w[2], hint: w[3], solution: `<p><b>Model answer:</b></p><p>${w[4]}</p>` }));
+  if (typeof classQuestions === "function") out.push(...classQuestions(topicId));
   return out;
 }
 function countTypes(qs) {
-  return { mc: qs.filter(q => q.type === "mc").length, fib: qs.filter(q => q.type === "fib").length, tf: qs.filter(q => q.type === "tf").length, frq: qs.filter(q => q.type === "num" || q.type === "wr").length };
+  return { cls: qs.filter(q => q.cls).length, mc: qs.filter(q => q.type === "mc").length, fib: qs.filter(q => q.type === "fib").length, tf: qs.filter(q => q.type === "tf").length, frq: qs.filter(q => q.type === "num" || q.type === "wr").length };
 }
 
 // ---------- progress (saved in the browser) ----------
@@ -111,10 +112,35 @@ function checkAnswer(q, st) {
     const v = normText(st.value || ""); if (!v) return { msg: "Type your answer in the box first.", none: true };
     return { ok: q.accept.some(a => normText(a) === v || (parseFloat(a) && parseFloat(a) === parseFloat(v))) };
   }
+  if (q.type === "num" && q.exact) {
+    const raw = (st.value || "").trim(); if (!raw) return { msg: "Type your answer first.", none: true };
+    const norm = x => x.toLowerCase().replace(/\s+/g, "").replace(/[×*]/g, "x").replace(/\^/g, "").replace(/−/g, "-");
+    if (q.exact.some(e => norm(e) === norm(raw))) return { ok: true };
+    const pa = parseAnswer(raw), pe = parseAnswer(q.exact[0]);
+    if (pa && pe && Math.abs(pa.value - pe.value) <= Math.abs(pe.value) * 1e-9 + 1e-15) {
+      const sfOf = x => { const t = x.replace(/,/g, "").trim().split(/\s*[x×*]\s*10|e/i)[0].replace(/^[-+]/, ""); const dec = t.includes("."); let d = t.replace(".", "").replace(/^0+/, ""); if (!dec) d = d.replace(/0+$/, ""); return d.length; };
+      if (sfOf(raw) === sfOf(q.exact[0])) return { ok: true };
+      return { ok: false, msg: `The value is right, but it shows <b>${sfOf(raw)}</b> significant figures — the question needs <b>${sfOf(q.exact[0])}</b>. Keep (or drop) the zeros that show precision.` };
+    }
+    return { ok: false };
+  }
   if (q.type === "num") {
     const p = parseAnswer(st.value || "");
     if (!p) return { msg: "Type a number, for example <b>12.5 m/s</b> or <b>3.0 × 10^8 m/s</b>.", none: true };
-    if (!numClose(p.value, q.ans)) return { ok: false };
+    if (q.sci && !/(x|×|\*)\s*10|e[-+]?\d/i.test(st.value)) return { ok: false, msg: "Write your answer in <b>scientific notation</b>, like 4.56 × 10^4 (type x10^ or e)." };
+    // also accept an answer that is the true value correctly rounded at the precision the student wrote (≥ 2 significant figures)
+    const roundedOK = (str, v, ignoreSign) => {
+      const m = String(str).replace(/,/g, "").trim().match(/^[-+]?(\d*)\.?(\d*)(?:\s*(?:[x×*]\s*10\s*\^?\s*|e)([-+]?\d+))?/i);
+      if (!m) return false;
+      const digits = (m[1] + m[2]).replace(/^0+/, "");
+      if (digits.replace(/0+$/, "").length < 2 && digits.length < 2) return false;
+      const half = 0.5 * 10 ** (-(m[2] || "").length + (m[3] ? +m[3] : 0));
+      return Math.abs(Math.abs(p.value) - Math.abs(v)) <= half * (1 + 1e-9) && (ignoreSign || Math.sign(p.value) === Math.sign(v));
+    };
+    if (!numClose(p.value, q.ans) && !roundedOK(st.value, q.ans)) {
+      if (q.ans !== 0 && Math.sign(p.value) !== Math.sign(q.ans) && (numClose(-p.value, q.ans) || roundedOK(st.value, q.ans, true))) return { ok: false, msg: "The size is right but the <b>sign is wrong</b> — check the direction you chose as positive." };
+      return { ok: false };
+    }
     if (q.unit && !p.unit) return { ok: true, unitWarn: true };
     if (q.unit && p.unit && !unitMatches(p.unit, q.unit)) return { ok: false, msg: `Your number is right, but the unit <b>${p.unit}</b> is not correct for this quantity. Check the unit and try again.` };
     return { ok: true };
@@ -160,7 +186,7 @@ function createQuiz(root, questions, opts = {}) {
     }).join("")}</div>`;
     const box = st.lastOk === true || st.status === "right" ? "ok" : st.lastOk === false ? "bad" : "";
     if (q.type === "wr") return `<textarea class="qz-input ${box}" rows="4" placeholder="Type your answer in full sentences…" ${locked ? "disabled" : ""}>${st.value || ""}</textarea>`;
-    const ph = q.type === "num" ? (q.unit ? `Your answer with unit, e.g. 12.5 ${q.unit}` : q.sci ? "e.g. 4.5 × 10^3" : "Your answer") : "Type the missing word…";
+    const ph = q.type === "num" ? (q.exact ? "Type your answer exactly, e.g. 43.8" : q.unit ? `Your answer with unit, e.g. 12.5 ${q.unit}` : q.sci ? "e.g. 4.5 × 10^3" : "Your answer") : "Type the missing word…";
     return `<div class="qz-input-wrap"><input class="qz-input ${box}" type="text" value="${(st.value || "").replace(/"/g, "&quot;")}" placeholder="${ph}" ${locked ? "disabled" : ""} autocomplete="off">${q.type === "num" && q.unit ? `<span class="unit-tip">Include the unit!</span>` : ""}</div>`;
   }
 
@@ -172,7 +198,7 @@ function createQuiz(root, questions, opts = {}) {
       <div class="qz ${animate ? "slide" : ""}">
         <div class="qz-top">
           <span class="qz-count">Question <b>${i + 1}</b> of ${questions.length}</span>
-          <span class="qz-type" style="--tc:${t.color}">${t.icon} ${t.label}</span>
+          <span class="qz-type" style="--tc:${t.color}">${q.section ? q.section : `${t.icon} ${q.cls ? (q.type === "mc" ? "Class problem · choice" : "Class problem") : t.label}`}</span>${q.points ? `<span class="qz-pts">${q.points} pt${q.points > 1 ? "s" : ""}</span>` : ""}
           ${q.gen ? `<span class="qz-gen" title="Numbers are generated — press New numbers for a fresh set">🎲 generated</span>` : ""}
         </div>
         <div class="qz-map">${questions.map((x, k) => { const s = states[x.key] || {}; const c = s.status === "right" || (s.status === "done-before") ? "right" : s.status === "given" ? "given" : s.tries ? "tried" : ""; return `<button class="dot ${c} ${k === i ? "cur" : ""}" data-go="${k}" title="Question ${k + 1}">${k + 1}</button>`; }).join("")}</div>
@@ -196,17 +222,18 @@ function createQuiz(root, questions, opts = {}) {
     const q = questions[i], st = S(q);
     root.querySelectorAll(".qz-opt").forEach(b => b.onclick = () => {
       st.sel = q.type === "mc" ? +b.dataset.k : b.dataset.v === "true"; st.lastOk = null; st.checked = null; st.fb = "";
-      render();
+      render(); opts.onSave && opts.onSave();
     });
     const inp = root.querySelector(".qz-input");
     if (inp) {
-      inp.oninput = () => { st.value = inp.value; if (st.lastOk !== null) { st.lastOk = null; inp.classList.remove("ok", "bad"); } };
+      let saveT;
+      inp.oninput = () => { st.value = inp.value; if (st.lastOk !== null) { st.lastOk = null; inp.classList.remove("ok", "bad"); } clearTimeout(saveT); saveT = setTimeout(() => opts.onSave && opts.onSave(), 400); };
       inp.onkeydown = e => { if (e.key === "Enter" && q.type !== "wr") check(); };
     }
     root.querySelector(".prev").onclick = () => { if (i > 0) { i--; render(true); } };
     root.querySelector(".next").onclick = () => { if (i < questions.length - 1) { i++; render(true); } else if (opts.onEnd) opts.onEnd(); };
-    root.querySelector(".hint").onclick = () => { st.showHint = !st.showHint; render(); };
-    root.querySelector(".sol").onclick = () => { st.showSol = !st.showSol; render(); };
+    root.querySelector(".hint").onclick = () => { st.showHint = !st.showHint; render(); opts.onSave && opts.onSave(); };
+    root.querySelector(".sol").onclick = () => { st.showSol = !st.showSol; render(); opts.onSave && opts.onSave(); };
     root.querySelector(".check").onclick = check;
     root.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { i = +b.dataset.go; render(true); });
   }
@@ -234,6 +261,7 @@ function createQuiz(root, questions, opts = {}) {
       const box = root.querySelector(".qz-answer"); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
     }
     opts.onChange && opts.onChange();
+    opts.onSave && opts.onSave();
   }
 
   render();

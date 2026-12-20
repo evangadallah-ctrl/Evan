@@ -4,7 +4,7 @@
 const RAD = Math.PI / 180;
 const sind = a => Math.sin(a * RAD), cosd = a => Math.cos(a * RAD), tand = a => Math.tan(a * RAD);
 const asind = x => Math.asin(x) / RAD, acosd = x => Math.acos(x) / RAD, atand = x => Math.atan(x) / RAD;
-const G = ["g", "acceleration due to gravity", "m/s²", "acceleration", 9.8, 9.8, 1];
+const G = ["g", "acceleration due to gravity", "m/s²", "acceleration", 9.81, 9.81, 2];
 const FORMULAS = [];
 function F(id, lessons, name, vars, solve, note) { FORMULAS.push({ id, lessons, name, vars, solve, note }); }
 
@@ -27,7 +27,7 @@ F("avg-speed", ["speed-velocity", "describing-motion"], "Average speed",
 F("avg-velocity", ["speed-velocity"], "Average velocity",
   { v: ["v<sub>avg</sub>", "average velocity", "m/s", "speed", -15, 25, 1], dx: ["Δx", "displacement", "m", "length", -200, 400, 0], dt: ["Δt", "time interval", "s", "time", 4, 50, 1] },
   { v: ["{dx} / {dt}", V => V.dx / V.dt], dx: ["{v} × {dt}", V => V.v * V.dt], dt: ["{dx} / {v}", V => V.dx / V.v] });
-F("position-constant-v", ["position-time"], "Position at constant velocity",
+F("position-constant-v", ["position-time", "equations-motion"], "Position at constant velocity",
   { x: ["x", "final position", "m", "length", 0, 200, 0], x0: ["x<sub>0</sub>", "starting position", "m", "length", -20, 20, 0], v: ["v", "velocity", "m/s", "speed", -6, 12, 1], t: ["t", "time", "s", "time", 2, 20, 1] },
   { x: ["{x0} + {v}{t}", V => V.x0 + V.v * V.t], x0: ["{x} − {v}{t}", V => V.x - V.v * V.t], v: ["({x} − {x0}) / {t}", V => (V.x - V.x0) / V.t], t: ["({x} − {x0}) / {v}", V => (V.x - V.x0) / V.v] });
 F("position-equation", ["equations-motion"], "Position equation (constant acceleration)",

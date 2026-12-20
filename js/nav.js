@@ -42,15 +42,16 @@
   const search = modal.querySelector("#lp-search"), list = modal.querySelector("#lp-list"), tabs = modal.querySelector("#lp-tabs");
   let curQ = "";
   function render() {
+    const mex = !search.value.trim() || /mid|mex|exam|test/i.test(search.value) ? `<a class="lp-mex" href="practice.html?id=midterm">🎯 <b>Midterm (MEX) Practice Exam</b><small>Class lessons 1.3 – 3.4 · 100 points</small><span>Start ▶</span></a>` : "";
     tabs.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.q === String(curQ)));
     const term = search.value.trim().toLowerCase();
-    list.innerHTML = [1, 2, 3, 4].filter(q => !curQ || q === +curQ).map(q => {
-      const items = TOPICS.filter(t => t.q === q && (!term || t.title.toLowerCase().includes(term)));
+    list.innerHTML = mex + [1, 2, 3, 4].filter(q => !curQ || q === +curQ).map(q => {
+      const items = TOPICS.filter(t => t.q === q && (!term || t.title.toLowerCase().includes(term) || (t.cls && t.cls.startsWith(term))));
       if (!items.length) return "";
       return `<div class="lp-group"><h3 style="color:${Q_COLORS[q]}">Quarter ${q} · ${Q_TITLES[q]}</h3>
-        ${items.map(t => `<div class="lp-item"><span class="num" style="background:${Q_COLORS[q]}">${q}.${t.num}</span><span class="lp-title">${t.title}</span>
+        ${items.map(t => `<div class="lp-item"><span class="num" style="background:${Q_COLORS[q]}">${q}.${t.num}</span><span class="lp-title">${t.title}${t.cls ? ` <em class="cls-chip">📘 Class ${t.cls}</em>` : ""}</span>
           <span class="lp-acts"><a href="practice.html?id=${t.id}" class="mini pr">✏️ Practice</a>${t.sim ? `<a href="lesson.html?id=${t.id}" class="mini sm">🧪 Simulation</a>` : ""}${typeof formulasFor === "function" && formulasFor(t.id).length ? `<a href="formulas.html#${t.id}" class="mini fm">📐</a>` : ""}</span></div>`).join("")}</div>`;
-    }).join("") || `<p class="empty">No lessons match “${search.value}”.</p>`;
+    }).join("") || mex || `<p class="empty">No lessons match “${search.value}”.</p>`;
   }
   function open() {
     const p = new URLSearchParams(location.search), t = topicById(p.get("id") || "");

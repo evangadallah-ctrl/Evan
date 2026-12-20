@@ -15,6 +15,7 @@
       <h1>🖩 Physics Calculator</h1>
       <p>Five calculators in one: scientific, graphing, lab data analysis with best-fit lines, vectors, and a kinematics solver that shows every step.</p>
     </section>
+    <div id="calc-workbar"></div>
     <nav class="calc-tabs" id="calc-tabs" role="tablist">
       <button data-tab="sci" role="tab">🧮 Scientific</button>
       <button data-tab="graph" role="tab">📈 Graphing</button>
@@ -117,7 +118,7 @@
         <div class="side-card"><h2>🚀 Kinematics solver <small class="muted">constant acceleration</small></h2>
           <p class="muted">Fill in <b>any 3</b> values and press Solve. The solver picks the right equations and shows every step.</p>
           <div class="kin-grid" id="kin-grid"></div>
-          <div class="row-btns"><button class="btn btn-solid" id="kin-solve">🧮 Solve</button><button class="btn btn-ghost" id="kin-ff">🪂 Free fall (a = −9.8)</button><button class="btn btn-ghost" id="kin-ex">✨ Example</button><button class="btn btn-ghost" id="kin-clear">Clear</button></div>
+          <div class="row-btns"><button class="btn btn-solid" id="kin-solve">🧮 Solve</button><button class="btn btn-ghost" id="kin-ff">🪂 Free fall (a = −9.81)</button><button class="btn btn-ghost" id="kin-ex">✨ Example</button><button class="btn btn-ghost" id="kin-clear">Clear</button></div>
           <div class="kin-eqs"><b>The equations</b><span>v = v₀ + at</span><span>Δx = v₀t + ½at²</span><span>v² = v₀² + 2aΔx</span><span>Δx = ½(v₀ + v)t</span><span>Δx = vt − ½at²</span></div>
         </div>
         <div class="side-card"><h2>📝 Solution</h2><div id="kin-out"><p class="muted">Your step-by-step solution will appear here.</p></div></div>
@@ -131,6 +132,7 @@
   <script src="js/nav.js"></script>
   <script src="js/calc-core.js"></script>
   <script src="js/lab.js"></script>
+  <script src="js/workbar.js"></script>
   <script src="js/calc-page.js"></script>
 </body>
 </html>

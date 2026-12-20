@@ -199,3 +199,6 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .lesson-nav .btn { flex: 1 1 auto; justify-content: center; padding: 9px 10px; font-size: .85rem; }
   .lesson-nav .btn-practice { flex-basis: 100%; }
 }
+.cls-chip { font-style: normal; font-size: .7rem; font-weight: 800; color: #6d28d9; background: #ede9fe; padding: 2px 7px; border-radius: 999px; margin-left: 4px; white-space: nowrap; }
+.lp-mex { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; padding: 12px 14px; border-radius: 14px; text-decoration: none; color: #fff; background: linear-gradient(135deg, #6d28d9, #e11d48); }
+.lp-mex b { display: block; } .lp-mex small { opacity: .9; flex: 1; } .lp-mex span { font-weight: 800; }
