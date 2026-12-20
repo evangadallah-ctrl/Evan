@@ -95,7 +95,7 @@
         inp.classList.remove("ok", "bad");
         if (r.none) { fb.innerHTML = `<div class="fb info">${r.msg}</div>`; return; }
         inp.classList.add(r.ok ? "ok" : "bad");
-        fb.innerHTML = r.ok ? `<div class="fb good">✅ Correct!</div>${r.unitWarn ? `<div class="fb warn">⚠️ The answer on the calculator is correct, but in the quiz/test the answer will be incorrect without a unit (<b>${pr.unit}</b>).</div>` : ""}` : `<div class="fb bad">❌ Not quite. ${r.msg || "Try again or press Show answer."}</div>`;
+        fb.innerHTML = r.ok ? `<div class="fb good">✅ Correct!</div>${r.unitWarn ? `<div class="fb warn">⚠️ <b>Correct here, but you forgot the unit!</b> On the calculator this answer counts as right, but <b>on a test or exam an answer without a unit will be marked wrong.</b> Write it as <b>${withUnit(pr.ans, pr.unit)}</b>.</div>` : ""}` : `<div class="fb bad">❌ Not quite. ${r.msg || "Try again or press Show answer."}</div>`;
         if (r.ok) confetti(el.querySelector(".chk"));
       };
       el.querySelector(".chk").onclick = chk; inp.onkeydown = e => { if (e.key === "Enter") chk(); };

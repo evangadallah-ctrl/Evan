@@ -260,7 +260,7 @@ function createQuiz(root, questions, opts = {}) {
     st.checked = st.sel; st.lastOk = r.ok;
     if (r.ok) {
       st.status = "right";
-      st.fb = `<div class="fb good">✅ <b>Correct!</b> Great job.</div>` + (r.unitWarn ? `<div class="fb warn">⚠️ <b>The answer on the calculator is correct, but in the quiz/test the answer will be incorrect without a unit.</b> The unit for this answer is <b>${q.unit}</b>.</div>` : "");
+      st.fb = `<div class="fb good">✅ <b>Correct!</b> Great job.</div>` + (r.unitWarn ? `<div class="fb warn">⚠️ <b>Correct here, but you forgot the unit!</b> On the calculator this answer counts as right, but <b>on a test or exam an answer without a unit will be marked wrong.</b> Write it as <b>${q.answerText || withUnit(q.ans, q.unit)}</b>.</div>` : "");
       if (opts.topic) Progress.set(opts.topic, q.key, "right");
       render();
       confetti(root.querySelector(".check"));
