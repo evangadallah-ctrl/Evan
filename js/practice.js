@@ -41,7 +41,7 @@
     };
     return SECTIONS.flatMap(sec => pick(pools[sec.k], sec.n, sec.k).map(q => ({ ...q, sec: sec.k, points: sec.pts, section: `${sec.label} · ${(topicById(q.lesson) || {}).cls ? "Lesson " + topicById(q.lesson).cls : ""}` })));
   }
-  const earned = q => { const s = states[q.key]; if (!s || s.status !== "right") return 0; return s.tries ? q.points / 2 : q.points; };
+  const earned = q => { const s = states[q.key]; if (!s || s.status !== "right" || s.viewedSol) return 0; return s.tries ? q.points / 2 : q.points; };
 
   // ---------- page ----------
   let tab = "all";
@@ -82,11 +82,11 @@
         ${fs.length ? `<div class="side-card"><h2>📐 Formulas for this lesson</h2>${fs.map(f => `<a class="formula-mini" href="solver.html?f=${f.id}"><span>${f.name}</span><b>${eqHTML(f)}</b></a>`).join("")}</div>` : ""}
         <div class="side-card tips"><h2>ℹ️ How it works</h2><ul>
           <li><b class="g">Green box</b> = correct, <b class="r">red box</b> = incorrect.</li>
-          <li>The <b>Worked Solution</b> unlocks after <b>3 incorrect tries</b> (or a correct answer).</li>
+          <li>The <b>Worked Solution</b> unlocks only after <b>3 incorrect tries</b>. It never opens by itself, and it hides again when you start typing.</li>
           <li>📘 <b>Class problems</b> come from your lesson slides. Use <b>g = 9.81 m/s²</b>.</li>
           <li>Rounding answers are checked digit by digit, using the class rule: an exact 5 rounds to make the kept digit <b>even</b>.</li>
           <li>Number answers without a unit are counted here, but <b>on the exam you need the unit!</b></li>
-          ${isExam ? `<li>Points: full marks for a correct first try, half marks after a wrong try, 0 if the solution was shown.</li>` : ""}
+          ${isExam ? `<li>Points: full marks for a correct first try, half marks after a wrong try, 0 if you opened the solution.</li>` : ""}
           <li>Your work is <b>saved automatically</b>. Use <b>Export PDF</b> to print it or save it.</li></ul></div>
       </aside>
     </div>`;
@@ -138,7 +138,7 @@
   function renderScore() {
     if (isExam) {
       const total = questions.reduce((a, q) => a + q.points, 0), got = questions.reduce((a, q) => a + earned(q), 0), pct = Math.round(got / total * 100);
-      const answered = questions.filter(q => states[q.key] && (states[q.key].status === "right" || states[q.key].status === "given")).length;
+      const answered = questions.filter(q => states[q.key] && (states[q.key].status === "right" || states[q.key].viewedSol)).length;
       $("score").innerHTML = `<div class="ring" style="--p:${pct}"><span>${got}</span></div><p><b>${got}</b> of ${total} points · ${answered}/${questions.length} done</p>
         <div class="sec-scores">${SECTIONS.map(s => { const qs = questions.filter(q => q.sec === s.k); return `<div><span>${s.label}</span><b>${qs.reduce((a, q) => a + earned(q), 0)} / ${qs.reduce((a, q) => a + q.points, 0)}</b></div>`; }).join("")}</div>`;
       return;
@@ -159,7 +159,7 @@
     let lastSec = null, n = 0;
     const items = list.map(q => {
       const s = states[q.key] || {}; n++;
-      const status = s.status === "right" ? `<span class="st ok">✓ Correct${s.tries ? ` (after ${s.tries} wrong ${s.tries > 1 ? "tries" : "try"})` : ""}</span>` : s.status === "given" ? `<span class="st given">Solution shown</span>` : s.tries ? `<span class="st bad">✗ ${s.tries} wrong ${s.tries > 1 ? "tries" : "try"}</span>` : `<span class="st none">Not answered</span>`;
+      const status = s.status === "right" ? `<span class="st ok">✓ Correct${s.tries ? ` (after ${s.tries} wrong ${s.tries > 1 ? "tries" : "try"})` : ""}</span>` : s.viewedSol ? `<span class="st given">Solution viewed after ${s.tries} wrong tries</span>` : s.tries ? `<span class="st bad">✗ ${s.tries} wrong ${s.tries > 1 ? "tries" : "try"}</span>` : `<span class="st none">Not answered</span>`;
       let mine = "—", correct = "";
       if (q.type === "mc") { mine = s.sel != null ? esc(q.options[s.sel]).replace(/&lt;(\/?(sup|sub|i|b))&gt;/g, "<$1>") : "—"; correct = q.options[q.answer]; }
       else if (q.type === "tf") { mine = s.sel == null ? "—" : s.sel ? "True" : "False"; correct = q.answer ? "True" : "False"; }
@@ -190,7 +190,7 @@
   function renderHub() {
     const mexQs = MIDTERM.lessons.length;
     let mexWork = {}; try { mexWork = JSON.parse(localStorage.getItem("physlab-work-midterm")) || {}; } catch (e) {}
-    const mexDone = Object.values(mexWork.states || {}).filter(s => s.status === "right" || s.status === "given").length;
+    const mexDone = Object.values(mexWork.states || {}).filter(s => s.status === "right" || s.viewedSol).length;
     app.innerHTML = `
       <section class="tool-hero" style="--g1:#ec4899;--g2:#f59e0b">
         <h1>✏️ Practice &amp; Review</h1>
